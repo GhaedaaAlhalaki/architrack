@@ -4,8 +4,6 @@ import 'package:architrack/view/sign_up.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-
-
 class AuthView extends StatelessWidget {
   final controller = Get.put(AuthController());
 
@@ -22,30 +20,27 @@ class AuthView extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 200),
-              child: Obx(() => TabBar(
-                    controller: controller.tabController,
-                    indicator: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: controller.selectedTabIndex.value == 0
-                          ? const BorderRadius.only(topRight: Radius.circular(20))
-                          : const BorderRadius.only(topLeft: Radius.circular(20)),
-                    ),
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    labelColor: Colors.amberAccent,
-                    unselectedLabelColor: Colors.grey,
-                    tabs: const [
-                      Tab(text: 'SIGN UP'),
-                      Tab(text: 'SIGN IN'),
-                    ],
-                  )),
-            ),
+            const SizedBox(height: 200),
+            Obx(() => TabBar(
+                  controller: controller.tabController,
+                  indicator: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: controller.selectedTabIndex.value == 0
+                        ? const BorderRadius.only(topRight: Radius.circular(20))
+                        : const BorderRadius.only(topLeft: Radius.circular(20)),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: Colors.amberAccent,
+                  unselectedLabelColor: Colors.grey,
+                  tabs: const [
+                    Tab(text: 'SIGN UP'),
+                    Tab(text: 'SIGN IN'),
+                  ],
+                )),
             Expanded(
               child: TabBarView(
                 controller: controller.tabController,
-                children: const [
-                  
+                children:  [
                   SignUpPage(),
                   SignInPage(),
                 ],

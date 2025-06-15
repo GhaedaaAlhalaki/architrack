@@ -2,24 +2,36 @@ import 'package:flutter/material.dart';
 
 class ButtonWidget extends StatelessWidget {
   final String text;
+  final VoidCallback? onTap;
+  final Color? backgroundColor; // جديد
+  final Widget? icon;            // جديد
 
-  const ButtonWidget({super.key, required this.text});
+  const ButtonWidget({
+    Key? key,
+    required this.text,
+    this.onTap,
+    this.backgroundColor,
+    this.icon,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return ElevatedButton.icon(
+      icon: icon ?? const SizedBox.shrink(),
+      label: Text(
+        text.toUpperCase(),
+        style: const TextStyle(fontSize: 16, color: Colors.white),
+      ),
+      onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.amber[600],
+        backgroundColor: backgroundColor ?? Colors.amber[600],
         padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
       ),
-      onPressed: () {},
-      child: Text(
-        text.toUpperCase(),
-        style: const TextStyle(fontSize: 16, color: Colors.white),
-      ),
     );
   }
 }
+
+ 
