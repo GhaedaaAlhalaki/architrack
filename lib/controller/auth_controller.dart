@@ -1,13 +1,14 @@
-import 'dart:convert';
+import 'package:architrack/view/HomePage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'package:architrack/view/building_type.dart';
-import 'package:architrack/view/sign_in.dart';
-
-
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/api_service.dart';
+import '../view/building_type.dart';
 
 class AuthController extends GetxController with GetSingleTickerProviderStateMixin {
+  final ApiService apiService; // ✅ ApiService ككائن
+  AuthController(this.apiService);
+
   late TabController tabController;
   var selectedTabIndex = 1.obs;
 
@@ -15,8 +16,8 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
-  final isLoading = false.obs;
 
+  final isLoading = false.obs;
   final isPasswordVisible = false.obs;
   final isConfirmPasswordVisible = false.obs;
 
@@ -44,7 +45,8 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
     return regex.hasMatch(password);
   }
 
-  void registerUser() async {
+  /// ✅ تسجيل حساب جديد
+  Future<void> registerUser() async {
     final name = nameController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
@@ -65,71 +67,84 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
       return;
     }
 
-    try {
-      isLoading.value = true;
+    isLoading.value = true;
 
-      final response = await http.post(
-        Uri.parse('http://192.168.1.3:9000/api/auth/register'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
+    try {
+      final response = await apiService.post(
+        '/auth/register',
+        {
           'name': name,
           'email': email,
           'password': password,
-        }),
-      );
-
-      if (response.statusCode == 201) {
-        Get.snackbar('Success', 'Registered successfully');
-        Get.offAll(() => BuildingTypeSelectionPage());
-      } else {
-        Get.snackbar('Error', 'Registration failed: ${response.body}');
-      }
-    } catch (e) {
-      Get.snackbar('Error', 'Something went wrong: $e');
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  void loginUser() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    if (email.isEmpty || password.isEmpty) {
-      Get.snackbar('Error', 'Email and password required');
-      return;
-    }
-
-    try {
-      isLoading.value = true;
-
-      final response = await http.post(
-        Uri.parse('http://192.168.1.3:9000/api/auth/login'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          'password_confirmation': confirmPassword,
         },
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
+        authRequired: false,
       );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        print('Token: ${data['token']}');
-        Get.snackbar('Success', 'Login successful');
-        Get.offAll(() => BuildingTypeSelectionPage());
+      print('🔁 Registration Response: $response');
+
+if (response.containsKey('data') && response['data'].containsKey('token')) {
+  final token = response['data']['token'];
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('auth_token', token);
+        apiService.setToken(token);
+
+        Get.snackbar('Success', 'Registered successfully');
+       // Get.offAll(() => BuildingTypeSelectionPage());
       } else {
-        Get.snackbar('Error', 'Login failed: ${response.body}');
+        Get.snackbar('Error', 'Registration failed');
       }
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong: $e');
+      print('❌ Registration Error: $e');
     } finally {
       isLoading.value = false;
     }
   }
+
+  /// ✅ تسجيل دخول
+Future<void> loginUser() async {
+  final email = emailController.text.trim();
+  final password = passwordController.text.trim();
+
+  if (email.isEmpty || password.isEmpty) {
+    Get.snackbar('Error', 'Email and password required');
+    return;
+  }
+
+  isLoading.value = true;
+
+  try {
+    final response = await apiService.post(
+      '/auth/login',
+      {
+        'email': email,
+        'password': password,
+      },
+      authRequired: false,
+    );
+
+    print('🔁 Login Response: $response');
+
+    if (response.containsKey('data') && response['data'].containsKey('token')) {
+      final token = response['data']['token'];
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('auth_token', token);
+      apiService.setToken(token);
+
+      Get.snackbar('Success', 'Login successful');
+      Get.offAll(() => HomePage());
+    
+    } else {
+      Get.snackbar('Error', 'Login failed');
+    }
+  } catch (e) {
+    Get.snackbar('Error', 'Something went wrong: $e');
+    print('❌ Login Error: $e');
+  } finally {
+    isLoading.value = false;
+  }
+}
+
 }

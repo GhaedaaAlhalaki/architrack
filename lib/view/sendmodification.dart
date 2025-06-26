@@ -10,7 +10,7 @@ class SendModificationPage extends StatelessWidget {
   final String phaseId;
   final String phaseTitle;
   
-  
+
 
   SendModificationPage({super.key, required this.phaseId, required this.phaseTitle});
 
@@ -21,7 +21,7 @@ class SendModificationPage extends StatelessWidget {
     if (text.isEmpty) {
       Get.snackbar('خطأ', 'يرجى كتابة التعديل قبل الإرسال',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red.shade600,
+          backgroundColor: Colors.red.shade300,
           colorText: Colors.white);
       return;
     }

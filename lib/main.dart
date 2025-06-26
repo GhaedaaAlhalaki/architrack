@@ -1,12 +1,13 @@
 import 'dart:io';
-import 'package:architrack/model/subtype_model.dart';
-import 'package:architrack/view/projectstatus.dart';
+import 'package:architrack/controller/auth_controller.dart';
+import 'package:architrack/controller/controller_auth.dart';
+import 'package:architrack/services/api_service.dart';
+import 'package:architrack/view/HomePage.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
-import 'package:architrack/view/auth.dart';
-import 'package:architrack/view/building_type.dart';
-import 'package:architrack/view/subtype.dart';
+import 'package:get/get.dart';
+
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -17,24 +18,27 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 void main() {
-  // هذا الشرط يضمن تطبيق التعديل فقط في debug mode
   if (kDebugMode) {
     HttpOverrides.global = MyHttpOverrides();
   }
 
-  runApp(const MyApp());
+  final apiService = ApiService();                 // ✅ إنشاء خدمة API
+  Get.put(apiService);                             // ✅ تسجيلها في GetX
+  Get.put(AuthController(apiService)); 
+   Get.put(AuthController2(apiService));            // ✅ تمريرها إلى AuthController
+
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      // home: BuildingTypeSelectionPage(),
-     //home: AuthView(),
-     home:  ProjectTimelinePage(),
+   //home: SplashView(),
+   home:HomePage(),
+   //home: OnboardScreen(),
+
     );
   }
 }

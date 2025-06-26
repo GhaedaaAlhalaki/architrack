@@ -1,4 +1,5 @@
 import 'package:architrack/controller/non_subtype_controller.dart';
+import 'package:architrack/view/non_external_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -50,70 +51,73 @@ class NonBuildingSubtypePage extends GetView<NonBuildingSubtypeController> {
                   ),
                   itemBuilder: (context, index) {
                     final subtype = controller.filteredSubtypes[index];
-                    return Material(
-                      elevation: 4,
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          gradient: LinearGradient(
-                            colors: [
-                              Color.fromRGBO(238, 171, 12, 1),
-                              Colors.amber,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            ClipPath(
-                              clipper: BottomCurveClipper(),
-                              child: Image.asset(
-                                subtype.imagePath,
-                                width: double.infinity,
-                                height: 100,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                child: Column(
-                                  //crossAxisAlignment: CrossAxisAlignment.start,
-                                 // mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                            Text(
-          subtype.title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-          softWrap: true,
-          overflow: TextOverflow.ellipsis,
+                
+return InkWell(
+  onTap: () {
+    // استبدل "SpecificationPage" بالصفحة التي تريد فتحها
+    Get.to(() => NonExternalDetails());
+  },
+  borderRadius: BorderRadius.circular(18),
+  child: Material(
+    elevation: 4,
+    borderRadius: BorderRadius.circular(18),
+    child: Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          colors: [
+            Color.fromRGBO(238, 171, 12, 1),
+            Colors.amber,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        
-        Text(
-          subtype.description,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.white,
+      ),
+      child: Column(
+        children: [
+          ClipPath(
+            clipper: BottomCurveClipper(),
+            child: Image.asset(
+              subtype.imagePath,
+              width: double.infinity,
+              height: 100,
+              fit: BoxFit.cover,
+            ),
           ),
-          softWrap: true,
-          overflow: TextOverflow.ellipsis,
-          
-        ),
-        
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Column(
+                children: [
+                  Text(
+                    subtype.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    subtype.description,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.white,
+                    ),
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
                   },
                 ),
               ),

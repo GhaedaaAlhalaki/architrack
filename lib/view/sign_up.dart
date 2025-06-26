@@ -1,117 +1,126 @@
+import 'package:architrack/widget/buttom.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:architrack/controller/auth_controller.dart';
-import 'package:architrack/widget/buttom.dart';
-import 'package:architrack/widget/textfield.dart';
-import 'package:architrack/view/sign_in.dart';
+import '../controller/auth_controller.dart';
+import '../widget/textfield.dart';
 
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
 
-class SignUpPage extends GetView<AuthController> {
-  SignUpPage({super.key});
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
 
-  final AuthController authController = Get.find();
+class _SignUpPageState extends State<SignUpPage> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+
+  final RxBool isPasswordVisible = false.obs;
+  final RxBool isConfirmPasswordVisible = false.obs;
+
+  late AuthController authController;
+
+  @override
+  void initState() {
+    super.initState();
+    authController = Get.find<AuthController>();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void onRegister() {
+    authController.nameController.text = nameController.text.trim();
+    authController.emailController.text = emailController.text.trim();
+    authController.passwordController.text = passwordController.text.trim();
+    authController.confirmPasswordController.text =
+        confirmPasswordController.text.trim();
+    authController.registerUser();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.only(top: 30),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              TextFieldWidget(
-                  text: 'Full Name', controller: authController.nameController),
-              TextFieldWidget(
-                  text: 'Email', controller: authController.emailController),
-              Obx(() => TextFieldWidget(
-                    text: 'Password',
-                    controller: authController.passwordController,
-                    obscureText: !authController.isPasswordVisible.value,
-                    icon: IconButton(
-                      icon: Icon(
-                        authController.isPasswordVisible.value
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Colors.amber.shade600,
-                      ),
-                      onPressed: authController.isPasswordVisible.toggle,
-                    ),
-                  )),
-              Obx(() => TextFieldWidget(
-                    text: 'Confirm Password',
-                    controller: authController.confirmPasswordController,
-                    obscureText: !authController.isConfirmPasswordVisible.value,
-                    icon: IconButton(
-                      icon: Icon(
-                        authController.isConfirmPasswordVisible.value
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Colors.amber.shade600,
-                      ),
-                      onPressed: authController.isConfirmPasswordVisible.toggle,
-                    ),
-                  )),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                child: Obx(() => authController.isLoading.value
-                    ? const CircularProgressIndicator()
-                    : ButtonWidget(
-                        text: 'Sign up',
-                        onTap: authController.registerUser,
-                      )),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: _buildDividerWithText('OR'),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    CircleAvatar(backgroundImage: AssetImage('assets/images.png')),
-                    SizedBox(width: 8),
-                    CircleAvatar(
-                        backgroundImage: AssetImage('assets/google-plus-940316_1280.webp')),
-                    SizedBox(width: 8),
-                    CircleAvatar(backgroundImage: AssetImage('assets/images.jpeg')),
-                  ],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFieldWidget(
+                  text: 'Name',
+                  controller: nameController,
+                  icon: const Icon(Icons.person),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Already have an account?'),
-                  GestureDetector(
-                    onTap: () => Get.to(() => SignInPage()),
-                    child: Text(
-                      ' Sign in ',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.amber[600],
+
+                TextFieldWidget(
+                  text: 'Email',
+                  controller: emailController,
+                  fieldType: 'email',
+                  icon: const Icon(Icons.email),
+                ),
+
+                Obx(() => TextFieldWidget(
+                      text: 'Password',
+                      controller: passwordController,
+                      obscureText: !isPasswordVisible.value,
+                      fieldType: 'password',
+                      icon: IconButton(
+                        icon: Icon(
+                          isPasswordVisible.value
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: Colors.amber.shade600,
+                        ),
+                        onPressed: () {
+                          isPasswordVisible.value = !isPasswordVisible.value;
+                        },
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                    )),
+
+                Obx(() => TextFieldWidget(
+                      text: 'Confirm Password',
+                      controller: confirmPasswordController,
+                      obscureText: !isConfirmPasswordVisible.value,
+                      icon: IconButton(
+                        icon: Icon(
+                          isConfirmPasswordVisible.value
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: Colors.amber.shade600,
+                        ),
+                        onPressed: () {
+                          isConfirmPasswordVisible.value =
+                              !isConfirmPasswordVisible.value;
+                        },
+                      ),
+                    )),
+
+                const SizedBox(height: 20),
+
+                Obx(() => authController.isLoading.value
+                    ? const Center(child: CircularProgressIndicator())
+                    : ButtonWidget(
+                        text: 'Sign Up',
+                        onTap: onRegister,
+                        backgroundColor: Colors.amber[600],
+                       
+                      )),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDividerWithText(String text) {
-    return Row(
-      children: <Widget>[
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: Text(text),
-        ),
-        const Expanded(child: Divider()),
-      ],
     );
   }
 }

@@ -1,7 +1,9 @@
+import 'package:architrack/view/FurnitureCompany.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:architrack/controller/projectstatus_controller.dart';
 import 'package:architrack/view/sendmodification.dart';
+
 import 'package:architrack/widget/buttom.dart';
 
 class ProjectTimelinePage extends StatelessWidget {
@@ -127,6 +129,24 @@ class ProjectTimelinePage extends StatelessWidget {
                                         if (controller.currentPhaseIndex.value <
                                             controller.phases.length - 1) {
                                           controller.currentPhaseIndex.value++;
+                                        } else {
+                                          // إذا كانت آخر مرحلة
+                                          Get.defaultDialog(
+                                            title: "تم إنجاز جميع المراحل!",
+                                            middleText:
+                                                "هل تود رؤية شركات أثاث مقترحة؟",
+                                            textConfirm: "نعم",
+                                            textCancel: "لاحقًا",
+                                            confirmTextColor: Colors.white,
+                                            onConfirm: () {
+                                              Get.back(); // إغلاق الحوار
+                                              Get.to(() =>
+                                                  FurnitureCompaniesPage());
+                                            },
+                                            onCancel: () {
+                                              Get.back(); // فقط إغلاق
+                                            },
+                                          );
                                         }
                                       },
                                       backgroundColor: Colors.amber[600]!,
@@ -134,19 +154,18 @@ class ProjectTimelinePage extends StatelessWidget {
                                           size: 20, color: Colors.white),
                                     ),
                                     const SizedBox(height: 8),
-                                 ButtonWidget(
-  text: "تعديل",
-  onTap: () {
-    Get.to(() => SendModificationPage(
-      phaseId: index.toString()
-,           // ← تأكد أن phase.id موجود
-      phaseTitle: phase.title,
-    ));
-  },
-  backgroundColor: Colors.grey[700]!,
-  icon: const Icon(Icons.edit, size: 20, color: Colors.white),
-),
-
+                                    ButtonWidget(
+                                      text: "تعديل",
+                                      onTap: () {
+                                        Get.to(() => SendModificationPage(
+                                              phaseId: index.toString(),
+                                              phaseTitle: phase.title,
+                                            ));
+                                      },
+                                      backgroundColor: Colors.grey[700]!,
+                                      icon: const Icon(Icons.edit,
+                                          size: 20, color: Colors.white),
+                                    ),
                                   ],
                                 ),
                             ],
