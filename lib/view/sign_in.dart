@@ -1,7 +1,10 @@
+import 'package:architrack/view/email_sent_screen.dart';
+import 'package:architrack/view/reset_password_screen.dart';
 import 'package:architrack/widget/buttom.dart';
-import 'package:architrack/widget/textfield.dart';
 import 'package:flutter/material.dart';
-
+import 'package:get/get.dart';
+import '../controller/auth_controller.dart';
+import '../widget/textfield.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -11,72 +14,108 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
-  bool isChecked = false;
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final RxBool isPasswordVisible = false.obs;
+  final RxBool isChecked = false.obs;
+
+  late AuthController authController;
+
+  @override
+  void initState() {
+    super.initState();
+    authController = Get.find<AuthController>();
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  void onLogin() {
+    authController.emailController.text = emailController.text.trim();
+    authController.passwordController.text = passwordController.text.trim();
+    authController.loginUser();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
+      body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.only(top: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
           child: SingleChildScrollView(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextFieldWidget(text: 'Email'),
+                const SizedBox(height: 10),
+
                 TextFieldWidget(
-                  text: 'Password',
-                  icon: const Icon(Icons.visibility_outlined),
+                  text: 'Email',
+                  controller: emailController,
+                  fieldType: 'email',
+                  icon: const Icon(Icons.email),
                 ),
-                Padding(
-                  padding: EdgeInsets.only(top: 0),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16),
-                        child: Checkbox(
-                          value: isChecked,
-                          onChanged: (value) {
-                            setState(() {
-                              isChecked = value!;
-                            });
-                          },
-                          fillColor: MaterialStateProperty.all(Colors.amber[600]),
-                          side: const BorderSide(
-                            color: Colors.grey, // لون الإطار عند uncheck
-                            width: 1, // سماكة الإطار
-                          ),
+
+                Obx(() => TextFieldWidget(
+                      text: 'Password',
+                      controller: passwordController,
+                      obscureText: !isPasswordVisible.value,
+                      fieldType: 'password',
+                      icon: IconButton(
+                        icon: Icon(
+                          isPasswordVisible.value
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: Colors.amber.shade600,
                         ),
-                      ),
-                      const Text('Remember me', style: TextStyle(fontSize: 16)),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16, top: 5),
-                  child: Row(
-                    children: [
-                      const Text('Did you forget the password?'),
-                      GestureDetector(
-                        onTap: () {
-                          print("Have you forgotten the password?");
+                        onPressed: () {
+                          isPasswordVisible.value = !isPasswordVisible.value;
                         },
-                        child: Text(
-                          ' Rename it ',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.amber[600],
-                         
+                      ),
+                    )),
+
+                Obx(() => Row(
+                      children: [
+                        Checkbox(
+                          value: isChecked.value,
+                          onChanged: (v) {
+                            if (v != null) isChecked.value = v;
+                          },
+                          fillColor:
+                              MaterialStateProperty.all(Colors.amber[600]),
+                        ),
+                        const Text('Remember me'),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () {
+                            Get.to(EmailSentScreen());
+                          },
+                          child: Text(
+                            'Forgot password?',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.amber[600],
+                              decoration: TextDecoration.none,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 30),
-                  child: ButtonWidget(text: 'sign in'),
-                ),
+                      ],
+                    )),
+
+                const SizedBox(height: 20),
+
+                Obx(() => authController.isLoading.value
+                    ? const Center(child: CircularProgressIndicator())
+                    : ButtonWidget(
+                        text: 'Sign In',
+                        onTap: onLogin,
+                        backgroundColor: Colors.amber[600],
+                        icon: const Icon(Icons.login, color: Colors.white),
+                      )),
               ],
             ),
           ),

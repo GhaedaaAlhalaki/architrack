@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../controller/Consultation_controller.dart';
+
+class ConsultationPage extends StatelessWidget {
+  final controller = Get.put(ConsultationController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.amber[50],
+      appBar: AppBar(
+        backgroundColor: Colors.amber[600],
+        title: Text("طلب استشارة"),
+        centerTitle: true,
+        elevation: 2,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // شعار الشركة
+              Center(
+                child: Column(
+                  children: [
+                    Icon(Icons.engineering, size: 64, color: Colors.amber[800]),
+                    SizedBox(height: 8),
+                    Text(
+                      "شركة همسة للاستشارات الهندسية",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.brown[800],
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      "خبرة تتجاوز 20 عامًا في تقديم حلول مبتكرة وبجودة عالية.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.brown[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 30),
+
+              // نقاط قوة الشركة
+              Row(
+                children: [
+                  Icon(Icons.star, color: Colors.amber[700]),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "نتميز بالدقة، الاحترافية، وسرعة الإنجاز في تنفيذ المشاريع.",
+                      style: TextStyle(fontSize: 16, color: Colors.brown[700]),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.handshake, color: Colors.amber[700]),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "علاقتنا مع العملاء مبنية على الثقة والشفافية والاحترام المتبادل.",
+                      style: TextStyle(fontSize: 16, color: Colors.brown[700]),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.lightbulb, color: Colors.amber[700]),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "نقدم استشارات مبتكرة تناسب متطلباتك بدقة ومرونة.",
+                      style: TextStyle(fontSize: 16, color: Colors.brown[700]),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 25),
+
+              // عرض السعر
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.amber[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.monetization_on, color: Colors.green[700]),
+                    SizedBox(width: 8),
+                    Text(
+                      "سعر الاستشارة: 150 ريال فقط",
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green[800],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 25),
+
+              // حقل عنوان الاستشارة
+              Text(
+                "عنوان الاستشارة:",
+                style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.brown[800],
+                    fontWeight: FontWeight.w600),
+              ),
+              SizedBox(height: 10),
+              Obx(
+                () => TextField(
+                  onChanged: (value) => controller.consultationTitle.value = value,
+                  controller: TextEditingController(text: controller.consultationTitle.value)
+                    ..selection = TextSelection.fromPosition(
+                      TextPosition(offset: controller.consultationTitle.value.length),
+                    ),
+                  decoration: InputDecoration(
+                    hintText: "مثال: استشارة بخصوص تصميم فيلا سكنية",
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+
+
+              // حقل الاستشارة
+              Text(
+                "اكتب استفسارك أو طلبك هنا:",
+                style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.brown[800],
+                    fontWeight: FontWeight.w600),
+              ),
+              SizedBox(height: 10),
+              Obx(
+                () => TextField(
+                  onChanged: (value) => controller.consultationText.value = value,
+                  controller: TextEditingController(text: controller.consultationText.value)
+                    ..selection = TextSelection.fromPosition(
+                      TextPosition(offset: controller.consultationText.value.length),
+                    ),
+                  maxLines: 6,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 30),
+
+              // زر الإرسال
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber[600],
+                    padding: EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: controller.submitConsultation,
+                  icon: Icon(Icons.send),
+                  label: Text(
+                    "إرسال الاستشارة",
+                    style: TextStyle(fontSize: 17),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

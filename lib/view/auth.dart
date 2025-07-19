@@ -1,13 +1,37 @@
 import 'package:architrack/controller/auth_controller.dart';
+import 'package:architrack/services/api_service.dart';
 import 'package:architrack/view/sign_in.dart';
 import 'package:architrack/view/sign_up.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+class AuthView extends StatefulWidget {
+  const AuthView({super.key});
 
+  @override
+  State<AuthView> createState() => _AuthViewState();
+}
 
-class AuthView extends StatelessWidget {
-  final controller = Get.put(AuthController());
+class _AuthViewState extends State<AuthView> with SingleTickerProviderStateMixin {
+  late TabController tabController;
+  final RxInt selectedTabIndex = 0.obs;
+  final authController = Get.put(AuthController(ApiService()));
+
+  @override
+  void initState() {
+    super.initState();
+    tabController = TabController(length: 2, vsync: this);
+
+    tabController.addListener(() {
+      selectedTabIndex.value = tabController.index;
+    });
+  }
+
+  @override
+  void dispose() {
+    tabController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,30 +46,27 @@ class AuthView extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 200),
-              child: Obx(() => TabBar(
-                    controller: controller.tabController,
-                    indicator: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: controller.selectedTabIndex.value == 0
-                          ? const BorderRadius.only(topRight: Radius.circular(20))
-                          : const BorderRadius.only(topLeft: Radius.circular(20)),
-                    ),
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    labelColor: Colors.amberAccent,
-                    unselectedLabelColor: Colors.grey,
-                    tabs: const [
-                      Tab(text: 'SIGN UP'),
-                      Tab(text: 'SIGN IN'),
-                    ],
-                  )),
-            ),
+            const SizedBox(height: 200),
+            Obx(() => TabBar(
+                  controller: tabController,
+                  indicator: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: selectedTabIndex.value == 0
+                        ? const BorderRadius.only(topRight: Radius.circular(20))
+                        : const BorderRadius.only(topLeft: Radius.circular(20)),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: Colors.amberAccent,
+                  unselectedLabelColor: Colors.grey,
+                  tabs: const [
+                    Tab(text: 'SIGN UP'),
+                    Tab(text: 'SIGN IN'),
+                  ],
+                )),
             Expanded(
               child: TabBarView(
-                controller: controller.tabController,
+                controller: tabController,
                 children: const [
-                  
                   SignUpPage(),
                   SignInPage(),
                 ],
