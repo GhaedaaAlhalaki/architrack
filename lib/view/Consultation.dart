@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 
 import '../controller/Consultation_controller.dart';
 
-
-
 class ConsultationPage extends StatelessWidget {
   final controller = Get.put(ConsultationController());
 
@@ -117,6 +115,35 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 25),
 
+              // حقل عنوان الاستشارة
+              Text(
+                "عنوان الاستشارة:",
+                style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.brown[800],
+                    fontWeight: FontWeight.w600),
+              ),
+              SizedBox(height: 10),
+              Obx(
+                () => TextField(
+                  onChanged: (value) => controller.consultationTitle.value = value,
+                  controller: TextEditingController(text: controller.consultationTitle.value)
+                    ..selection = TextSelection.fromPosition(
+                      TextPosition(offset: controller.consultationTitle.value.length),
+                    ),
+                  decoration: InputDecoration(
+                    hintText: "مثال: استشارة بخصوص تصميم فيلا سكنية",
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+
+
               // حقل الاستشارة
               Text(
                 "اكتب استفسارك أو طلبك هنا:",
@@ -127,7 +154,7 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 10),
               Obx(
-                    () => TextField(
+                () => TextField(
                   onChanged: (value) => controller.consultationText.value = value,
                   controller: TextEditingController(text: controller.consultationText.value)
                     ..selection = TextSelection.fromPosition(
@@ -135,7 +162,6 @@ class ConsultationPage extends StatelessWidget {
                     ),
                   maxLines: 6,
                   decoration: InputDecoration(
-
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(

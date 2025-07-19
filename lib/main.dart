@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:architrack/controller/auth_controller.dart';
+import 'package:architrack/controller/build_typecontroller.dart';
 import 'package:architrack/controller/controller_auth.dart';
 import 'package:architrack/services/api_service.dart';
 import 'package:architrack/view/HomePage.dart';
+import 'package:architrack/view/auth.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +38,8 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
    //home: SplashView(),
-   home:HomePage(),
-   //home: OnboardScreen(),
+   //home:HomePage(),
+  home: AuthView(),
 
     );
   }

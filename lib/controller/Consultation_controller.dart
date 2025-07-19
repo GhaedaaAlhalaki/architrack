@@ -1,9 +1,23 @@
+import 'package:architrack/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-class ConsultationController extends GetxController {
-  var consultationText = ''.obs;
+ // Adjust this import path as needed
 
-  void submitConsultation() {
+class ConsultationController extends GetxController {
+  final ApiService _apiService = ApiService();
+
+  var consultationText = ''.obs;
+  var consultationTitle = ''.obs; // New observable for the title
+
+  void submitConsultation() async {
+    if (consultationTitle.value.trim().isEmpty) {
+      Get.snackbar("خطأ", "يرجى كتابة عنوان الاستشارة",
+          backgroundColor: Colors.red[100],
+          colorText: Colors.red[900],
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+
     if (consultationText.value.trim().isEmpty) {
       Get.snackbar("خطأ", "يرجى كتابة الاستشارة قبل الإرسال",
           backgroundColor: Colors.red[100],
@@ -19,13 +33,29 @@ class ConsultationController extends GetxController {
       textCancel: "إلغاء",
       confirmTextColor: Colors.white,
       buttonColor: Colors.amber[600],
-      onConfirm: () {
-        Get.back(); // إغلاق النافذة
-        Get.snackbar("تم الإرسال", "تم استلام استشارتك بنجاح",
-            backgroundColor: Colors.green[100],
-            colorText: Colors.green[900],
-            snackPosition: SnackPosition.BOTTOM);
-        consultationText.value = '';
+      onConfirm: () async {
+        Get.back(); // Close the dialog
+        try {
+          await _apiService.post(
+            '/consulting-requests/store',
+            {
+              'title': consultationTitle.value,
+              'content': consultationText.value,
+            },
+          );
+          print("تم استلام استشارتك بنجاح");
+          Get.snackbar("تم الإرسال", "تم استلام استشارتك بنجاح",
+              backgroundColor: Colors.green[100],
+              colorText: Colors.green[900],
+              snackPosition: SnackPosition.BOTTOM);
+          consultationText.value = '';
+          consultationTitle.value = ''; // Clear the title after successful submission
+        } catch (e) {
+          Get.snackbar("خطأ", "فشل إرسال الاستشارة: $e",
+              backgroundColor: Colors.red[100],
+              colorText: Colors.red[900],
+              snackPosition: SnackPosition.BOTTOM);
+        }
       },
     );
   }

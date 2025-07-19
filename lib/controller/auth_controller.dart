@@ -83,15 +83,15 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
 
       print('🔁 Registration Response: $response');
 
-if (response.containsKey('data') && response['data'].containsKey('token')) {
-  final token = response['data']['token'];
+      if (response.containsKey('data') && response['data'].containsKey('token')) {
+        final token = response['data']['token'];
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', token);
+        await prefs.setString('token', token); // ✅ حفظ التوكن
         apiService.setToken(token);
 
         Get.snackbar('Success', 'Registered successfully');
-       // Get.offAll(() => BuildingTypeSelectionPage());
+        // Get.offAll(() => BuildingTypeSelectionPage());
       } else {
         Get.snackbar('Error', 'Registration failed');
       }
@@ -104,47 +104,46 @@ if (response.containsKey('data') && response['data'].containsKey('token')) {
   }
 
   /// ✅ تسجيل دخول
-Future<void> loginUser() async {
-  final email = emailController.text.trim();
-  final password = passwordController.text.trim();
+  Future<void> loginUser() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
 
-  if (email.isEmpty || password.isEmpty) {
-    Get.snackbar('Error', 'Email and password required');
-    return;
-  }
-
-  isLoading.value = true;
-
-  try {
-    final response = await apiService.post(
-      '/auth/login',
-      {
-        'email': email,
-        'password': password,
-      },
-      authRequired: false,
-    );
-
-    print('🔁 Login Response: $response');
-
-    if (response.containsKey('data') && response['data'].containsKey('token')) {
-      final token = response['data']['token'];
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('auth_token', token);
-      apiService.setToken(token);
-
-      Get.snackbar('Success', 'Login successful');
-      Get.offAll(() => HomePage());
-    
-    } else {
-      Get.snackbar('Error', 'Login failed');
+    if (email.isEmpty || password.isEmpty) {
+      Get.snackbar('Error', 'Email and password required');
+      return;
     }
-  } catch (e) {
-    Get.snackbar('Error', 'Something went wrong: $e');
-    print('❌ Login Error: $e');
-  } finally {
-    isLoading.value = false;
-  }
-}
 
+    isLoading.value = true;
+
+    try {
+      final response = await apiService.post(
+        '/auth/login',
+        {
+          'email': email,
+          'password': password,
+        },
+        authRequired: false,
+      );
+
+      print('🔁 Login Response: $response');
+
+      if (response.containsKey('data') && response['data'].containsKey('token')) {
+        final token = response['data']['token'];
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('token', token); // ✅ حفظ التوكن
+        apiService.setToken(token);
+
+        Get.snackbar('Success', 'Login successful');
+        Get.offAll(() => HomePage());
+      } else {
+        Get.snackbar('Error', 'Login failed');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Something went wrong: $e');
+      print('❌ Login Error: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }

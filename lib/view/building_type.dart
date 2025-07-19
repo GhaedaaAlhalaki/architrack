@@ -1,12 +1,13 @@
-
-import 'package:architrack/controller/subtype_controller.dart';
-import 'package:architrack/view/non_subtype.dart';
+import 'package:architrack/controller/build_typecontroller.dart';
 import 'package:architrack/view/subtype.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
-class BuildingTypeSelectionPage extends GetView<BuildingSubtypeController> {
+class BuildingTypeSelectionPage extends StatelessWidget {
+  final BuildingTypeController controller = Get.put(BuildingTypeController());
+
   BuildingTypeSelectionPage({super.key});
 
   @override
@@ -23,58 +24,59 @@ class BuildingTypeSelectionPage extends GetView<BuildingSubtypeController> {
       body: SafeArea(
         child: Container(
           color: Colors.white,
-          child: Padding(
-              padding: const EdgeInsets.only(
-                top: 40,
-                left: 30,
-                right: 30,
-                bottom: 80,
-              ),
-              child: Center(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          _buildOptionCard(
-                            title: 'سكني',
-                            imagePath: 'assets/villa.jpeg',
-                            icon: Icons.home,
-                            onTap: () => Get.to(() => BuildingSubtypePage()),
-                          ),
-                          const SizedBox(height: 40),
-                          _buildOptionCard(
-                            title: 'غير سكني',
-                            imagePath: 'assets/mol.jpg',
-                            icon: Icons.business,
-                            onTap: () => Get.to(() => NonBuildingSubtypePage()),
-                          ),
-                        ],
+          padding: const EdgeInsets.only(top: 40, left: 30, right: 30, bottom: 80),
+          child: Center(
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    children: [
+                      _buildOptionCard(
+                        title: 'سكني',
+                        imagePath: 'assets/villa.jpeg',
+                        icon: Icons.home,
+                        onTap: () {
+                          controller.selectType(1, 'سكني');
+                          controller.sendTypeAndNavigate(() {
+                            Get.to(() => SubtypePage(parentId: 1, typeName: 'سكني'));
+                          });
+                        },
                       ),
-                    ),
-                    //const SizedBox(height: 12), // تقليل المسافة قبل الأنيميشن
-                    Lottie.asset(
-                      'assets/lottie/Animation - 1747388524593.json',
-                      height: 100, // قللنا الارتفاع قليلاً
-                    ),
-        
-                    const SizedBox(height: 6),
-                    const Text(
-                      "ابدأ باختيار نوع البناء لبدء مشروعك المعماري",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.blueGrey,
+                      const SizedBox(height: 40),
+                      _buildOptionCard(
+                        title: 'غير سكني',
+                        imagePath: 'assets/mol.jpg',
+                        icon: Icons.business,
+                        onTap: () {
+                          controller.selectType(2, 'غير سكني');
+                          controller.sendTypeAndNavigate(() {
+                            Get.to(() => SubtypePage(parentId: 2, typeName: 'غير سكني'));
+                          });
+                        },
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                Lottie.asset(
+                  'assets/lottie/Animation - 1747388524593.json',
+                  height: 100,
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  "ابدأ باختيار نوع البناء لبدء مشروعك المعماري",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blueGrey,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+              ],
             ),
           ),
         ),
+      ),
     );
   }
 
@@ -106,9 +108,7 @@ class BuildingTypeSelectionPage extends GetView<BuildingSubtypeController> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                     child: Image.asset(
                       imagePath,
                       height: 150,
@@ -116,15 +116,10 @@ class BuildingTypeSelectionPage extends GetView<BuildingSubtypeController> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 8,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                     decoration: const BoxDecoration(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(20),
-                      ),
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

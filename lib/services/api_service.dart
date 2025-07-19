@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  final String baseUrl = 'http://192.168.158.229:8000/api';
+  final String baseUrl ='http://192.168.1.6:8000/api';
   String? _token;
 
   Future<void> initToken() async {

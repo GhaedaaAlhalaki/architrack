@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../view/HomePage.dart';
+
 
 class HomeController extends GetxController {
   // مؤشر التنقل السفلي
