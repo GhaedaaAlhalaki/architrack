@@ -64,7 +64,7 @@ class HomePage extends StatelessWidget {
           children: [
             GestureDetector(
               onTap: () {
-                Get.to(() => ProfilePage()); // انتقل لواجهة البروفايل
+                Get.to(() => ProfilePage()); 
               },
               child: const CircleAvatar(
                 backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=3'),
@@ -110,7 +110,6 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // مربع البحث
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: TextFieldWidget(
@@ -124,7 +123,7 @@ class HomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // عرض المشاريع مع الـ PageView
+                
                 SizedBox(
                   height: 220,
                   child: Column(
@@ -213,7 +212,6 @@ class HomePage extends StatelessWidget {
 
                 const SizedBox(height: 30),
 
-                // نماذج جاهزة
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
@@ -431,7 +429,7 @@ class HomePage extends StatelessWidget {
         );
         }).toList(),
 
-        // زر الإضافة في نهاية القائمة
+        
         Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Center(
@@ -465,13 +463,13 @@ class HomePage extends StatelessWidget {
 
         }
     else if (controller.pageIndex.value == 1) {
-   return ProjectsPage(); // صفحة رقم 2
+   return ProjectsPage(); 
     }
     else if (controller.pageIndex.value == 2) {
-    return PaymentsScreen();  // صفحة رقم 3
+    return PaymentsScreen();  
     }
     else if (controller.pageIndex.value == 3) {
-    return FurnitureCompaniesPage(); // صفحة رقم 4
+    return FurnitureCompaniesPage(); 
     }
         else {
 
@@ -531,7 +529,7 @@ void _showAddWarningDialog(BuildContext context) {
               final warning = warningController.text.trim();
 
               if (warning.isNotEmpty) {
-                controller.addWarning(warning); // هنا يضيف التحذير مع اسم وصورة البروفايل
+                controller.addWarning(warning); 
                 Navigator.of(context).pop();
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(

@@ -15,8 +15,8 @@ class PhaseData {
 }
 
 class ProjectStatusController extends GetxController {
-  var currentPhaseIndex = 2.obs; // البداية من المرحلة الثالثة كمثال
-  var isAdmin = true.obs; // غيّرها حسب نوع المستخدم (مهندس / عميل)
+  var currentPhaseIndex = 2.obs; 
+  var isAdmin = true.obs; 
 
   List<PhaseData> phases = [
     PhaseData(

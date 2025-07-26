@@ -2,6 +2,8 @@ import 'package:architrack/controller/build_typecontroller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'external_details.dart';
+
 class SubtypePage extends StatelessWidget {
   final int parentId;
   final String typeName;
@@ -12,7 +14,7 @@ class SubtypePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // تحميل الأنواع الفرعية حسب parentId
+    
     controller.fetchSubtypes(parentId);
     controller.selectedTypeName.value = typeName;
 
@@ -58,8 +60,11 @@ class SubtypePage extends StatelessWidget {
                   final subtype = controller.filteredSubtypes[index];
                   return InkWell(
                     onTap: () {
-                      // اذهب لصفحة التفاصيل (يمكن تبعّد حسب نوع البناء)
-                      // مثلاً: Get.to(() => ExternalDetails(subtype: subtype));
+                      Get.to(() => ExternalSpecsPage(),
+                        arguments: {
+                          'buildingTypeId': subtype.id,
+                          'type': 'exterior',
+                        },);
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Material(

@@ -6,7 +6,7 @@ class PaymentController extends GetxController {
   var uploadedReceipt = false.obs;
   var selectedReceiptPath = ''.obs;
 
-  // مباشرة بدون موديل
+
   var phaseId = ''.obs;
   var phaseName = ''.obs;
   var amountDue = 0.0.obs;

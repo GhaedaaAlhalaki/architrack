@@ -61,10 +61,10 @@ class OnboardScreen extends StatelessWidget {
                       InkWell(
                          onTap: () {
     if (controller.pageIndex.value == 2) {
-      // إذا كنا في الصفحة الأخيرة، ننتقل إلى صفحة Auth
+      
       Get.to(() => AuthView());
     } else {
-      // غير ذلك ننتقل للصفحة التالية
+      
       controller.nextPage();
     }},
                         child: Container(

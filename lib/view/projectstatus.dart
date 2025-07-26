@@ -130,7 +130,7 @@ class ProjectTimelinePage extends StatelessWidget {
                                             controller.phases.length - 1) {
                                           controller.currentPhaseIndex.value++;
                                         } else {
-                                          // إذا كانت آخر مرحلة
+                                          
                                           Get.defaultDialog(
                                             title: "تم إنجاز جميع المراحل!",
                                             middleText:
@@ -139,12 +139,12 @@ class ProjectTimelinePage extends StatelessWidget {
                                             textCancel: "لاحقًا",
                                             confirmTextColor: Colors.white,
                                             onConfirm: () {
-                                              Get.back(); // إغلاق الحوار
+                                              Get.back(); 
                                               Get.to(() =>
                                                   FurnitureCompaniesPage());
                                             },
                                             onCancel: () {
-                                              Get.back(); // فقط إغلاق
+                                              Get.back(); 
                                             },
                                           );
                                         }

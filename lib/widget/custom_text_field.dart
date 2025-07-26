@@ -11,14 +11,14 @@ class CustomTextField extends StatelessWidget {
     this.hintText,
     this.icon,
     this.controller,
-    this.obscureText = false, // ← دعم إخفاء النص
+    this.obscureText = false, 
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      obscureText: obscureText, // ← استخدم الباراميتر هنا
+      obscureText: obscureText, 
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         prefixIcon: icon != null ? Icon(icon, color: Colors.grey) : null,

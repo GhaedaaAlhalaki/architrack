@@ -2,7 +2,7 @@ class Subtype {
   final int id;
   final String title;
   final String description;
-  final String imagePath; // تأكد أنه String
+  final String imagePath;
 
   Subtype({
     required this.id,
@@ -14,9 +14,9 @@ class Subtype {
   factory Subtype.fromJson(Map<String, dynamic> json) {
     return Subtype(
       id: json['id'],
-      title: json['name_ar'] ?? '',  // استخدم الحقل المناسب من JSON
-      description: json['code'] ?? '', // أو حقل آخر مناسب
-      imagePath: json['image_url'] ?? '', // هنا: اذا null استخدم ''
+      title: json['name_ar'] ?? '',  
+      description: json['code'] ?? '', 
+      imagePath: json['image_url'] ?? '', 
     );
   }
 }
@@ -25,8 +25,8 @@ class Subtype {
 
 class Modification {
   
-  final String phaseId;  // مثلا معرف المرحلة المرتبط بها التعديل
-  final String content;  // نص التعديل
+  final String phaseId;  
+  final String content;  
   final DateTime date;
 
   Modification({

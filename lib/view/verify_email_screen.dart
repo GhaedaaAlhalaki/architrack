@@ -125,7 +125,7 @@ onPressed: () {
     return;
   }
 
-  controller.verifyCode(code); // 👈 بدون تمرير الإيميل
+  controller.verifyCode(code);
 },
 
                 style: ElevatedButton.styleFrom(

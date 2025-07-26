@@ -8,10 +8,10 @@ class TextFieldWidget extends StatelessWidget {
   final TextEditingController? controller;
   final bool obscureText;
 
-  // ✅ مضاف: دالة تحقق اختيارية
+ 
   final String? Function(String?)? validator;
 
-  // ✅ مضاف: نوع الحقل إن لم يتم تمرير validator (مثلاً: "email", "password")
+
   final String? fieldType;
 
   const TextFieldWidget({
@@ -25,7 +25,7 @@ class TextFieldWidget extends StatelessWidget {
     this.fieldType,
   }) : super(key: key);
 
-  // ✅ دالة للتحقق التلقائي حسب نوع الحقل
+
   String? _defaultValidator(String? value) {
     if (value == null || value.trim().isEmpty) {
       return '$text مطلوب';
@@ -52,7 +52,7 @@ class TextFieldWidget extends StatelessWidget {
         onChanged: onChanged,
         cursorColor: Colors.amber.shade600,
         style: TextStyle(color: Colors.amber.shade600),
-        validator: validator ?? _defaultValidator, // ✅ استخدم المخصصة أو الافتراضية
+        validator: validator ?? _defaultValidator, 
         decoration: InputDecoration(
           labelText: text,
           labelStyle: MaterialStateTextStyle.resolveWith((states) {

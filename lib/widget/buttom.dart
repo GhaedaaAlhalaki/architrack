@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 class ButtonWidget extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
-  final Color? backgroundColor; // جديد
-  final Widget? icon;            // جديد
+  final Color? backgroundColor;
+  final Widget? icon;            
 
   const ButtonWidget({
     Key? key,

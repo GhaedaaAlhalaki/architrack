@@ -66,7 +66,6 @@ class AfterSalesController extends GetxController {
     }
   }
 
-  // لتغيير حالة الطلب يدويًا (في المستقبل يمكن ربطها بالبك إند)
   void changeStatus(int index, RequestStatus newStatus) {
     requests[index].status = newStatus;
     requests.refresh();

@@ -37,12 +37,12 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
    decoration: BoxDecoration(
     gradient: LinearGradient(
       colors: [
-   Color(0xFFFFF8E1), // Amber 50
-   // Color(0xFFFFECB3), // Amber 100
-  Color(0xFFFFE082), // Amber 200
-  Color(0xFFFFCA28), // Amber 400
-//  Color(0xFFFFC107), // Amber 500
-  Color(0xFFFFB300), // Amber 600
+   Color(0xFFFFF8E1), 
+   // Color(0xFFFFECB3), 
+  Color(0xFFFFE082), 
+  Color(0xFFFFCA28), 
+//  Color(0xFFFFC107), 
+  Color(0xFFFFB300), 
       
 
       ],

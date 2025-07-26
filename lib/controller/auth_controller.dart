@@ -2,11 +2,12 @@ import 'package:architrack/view/HomePage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../services/api_service.dart';
-import '../view/building_type.dart';
+
 
 class AuthController extends GetxController with GetSingleTickerProviderStateMixin {
-  final ApiService apiService; // ✅ ApiService ككائن
+  final ApiService apiService;
   AuthController(this.apiService);
 
   late TabController tabController;
@@ -45,7 +46,6 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
     return regex.hasMatch(password);
   }
 
-  /// ✅ تسجيل حساب جديد
   Future<void> registerUser() async {
     final name = nameController.text.trim();
     final email = emailController.text.trim();
@@ -87,7 +87,7 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
         final token = response['data']['token'];
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', token); // ✅ حفظ التوكن
+        await prefs.setString('token', token); 
         apiService.setToken(token);
 
         Get.snackbar('Success', 'Registered successfully');
@@ -103,7 +103,6 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
     }
   }
 
-  /// ✅ تسجيل دخول
   Future<void> loginUser() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
@@ -131,7 +130,7 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
         final token = response['data']['token'];
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', token); // ✅ حفظ التوكن
+        await prefs.setString('token', token); 
         apiService.setToken(token);
 
         Get.snackbar('Success', 'Login successful');

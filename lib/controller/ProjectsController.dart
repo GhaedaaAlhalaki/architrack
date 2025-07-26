@@ -50,10 +50,10 @@ class ProjectsController extends GetxController {
 
   List<Project> get filteredProjects {
     return projects.where((project) {
-      // تطبيق الفلترة
+      
       if (filter.value == 'منتهية' && !project.isFinished) return false;
       if (filter.value == 'غير منتهية' && project.isFinished) return false;
-      // تطبيق البحث
+    
       if (searchQuery.value.isNotEmpty &&
           !project.name.contains(searchQuery.value)) return false;
 

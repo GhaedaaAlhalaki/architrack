@@ -200,11 +200,12 @@
 // }
 
 
+import 'package:architrack/view/price_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:untitled17/controller/controller_Pricedatelisbuild.dart';
-import 'package:untitled17/screen/price_screen.dart';
-import '../controller/internal_specs_controller.dart';
+
+import '../controller/InternatDetails_controller.dart';
+import '../controller/controller_Pricedatelisbuild.dart';
 
 
 class InternalSpecsPage extends StatelessWidget {
