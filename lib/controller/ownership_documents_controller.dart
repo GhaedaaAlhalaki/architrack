@@ -28,7 +28,7 @@ class OwnershipDocumentsController extends GetxController {
     try {
       for (var entry in docsMap.entries) {
         if (entry.value != null) {
-          // فقط طباعة المسار بدون service
+        
           print('📤 رفع ${entry.key} من المسار: ${entry.value}');
         }
       }

@@ -22,7 +22,7 @@ class ConsultationPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // شعار الشركة
+             
               Center(
                 child: Column(
                   children: [
@@ -50,7 +50,7 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 30),
 
-              // نقاط قوة الشركة
+              
               Row(
                 children: [
                   Icon(Icons.star, color: Colors.amber[700]),
@@ -91,7 +91,7 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 25),
 
-              // عرض السعر
+   
               Container(
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -115,7 +115,7 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 25),
 
-              // حقل عنوان الاستشارة
+             
               Text(
                 "عنوان الاستشارة:",
                 style: TextStyle(
@@ -144,7 +144,6 @@ class ConsultationPage extends StatelessWidget {
               SizedBox(height: 20),
 
 
-              // حقل الاستشارة
               Text(
                 "اكتب استفسارك أو طلبك هنا:",
                 style: TextStyle(
@@ -172,7 +171,6 @@ class ConsultationPage extends StatelessWidget {
               ),
               SizedBox(height: 30),
 
-              // زر الإرسال
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(

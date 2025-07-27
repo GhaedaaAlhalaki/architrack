@@ -21,7 +21,6 @@ class ContractSignController extends GetxController {
       return;
     }
 
-    // 🟡 هنا تم استبدال الاتصال بـ service بطباعة بسيطة (محاكاة للإرسال)
     print("✅ تم توقيع العقد من المستخدم");
     
     Get.snackbar("نجاح", "تم توقيع العقد بنجاح");

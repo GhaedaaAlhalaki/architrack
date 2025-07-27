@@ -1,31 +1,53 @@
-import 'package:architrack/controller/controller_Pricedatelisbuild.dart';
+
+import 'package:architrack/view/payment_phase_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controller/InternatDetails_controller.dart';
+import '../controller/external_controller.dart';
+
+
 
 class FinalSummaryView extends StatelessWidget {
-  final controller = Get.put(SummaryController());
+  final InternalSpecsController internalController = Get.find<InternalSpecsController>();
+  final ExternalSpecsController externalController = Get.find<ExternalSpecsController>();
 
-  Widget buildSpecList(String title, Map<String, String> specs, VoidCallback onEdit) {
+  FinalSummaryView({super.key});
+
+  Widget _buildSpecsCard(String title, Map<String, String> specs) {
     return Card(
       elevation: 2,
-      margin: EdgeInsets.symmetric(vertical: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      color: Colors.white,
       child: Padding(
-        padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                TextButton(onPressed: onEdit, child: Text("تعديل")),
-              ],
-            ),
-            ...specs.entries.map((e) => ListTile(
-              title: Text(e.key),
-              trailing: Text(e.value),
-            )),
+            Text(title,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFD9A500), // أصفر داكن
+                )),
+            const Divider(color: Color(0xFFD9A500), thickness: 1.2),
+            const SizedBox(height: 10),
+            ...specs.entries.map((entry) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(entry.key,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 16)),
+                      Flexible(
+                          child: Text(entry.value,
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(fontSize: 16))),
+                    ],
+                  ),
+                )),
           ],
         ),
       ),
@@ -34,42 +56,76 @@ class FinalSummaryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final internalSpecs = internalController.collectInternalSpecs();
+   // final externalSpecs = externalController.collectExternalSpecs();
+
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text("مراجعة المواصفات والسعر"),
-        backgroundColor: Color(0xFFFFC107),
+        backgroundColor: const Color(0xFFD9A500), // أصفر داكن
+        title: const Text('ملخص المواصفات',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        elevation: 2,
       ),
-      body: Obx(() {
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              buildSpecList("المواصفات الداخلية", controller.internalSpecs, controller.goToEditInternal),
-              buildSpecList("المواصفات الخارجية", controller.externalSpecs, controller.goToEditExternal),
-              SizedBox(height: 20),
-              Text(
-                "💰 السعر الإجمالي: ${controller.totalPrice.value.toStringAsFixed(0)} ريال",
-                style: TextStyle(fontSize: 20),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          children: [
+            _buildSpecsCard('المواصفات الداخلية', internalSpecs),
+           // _buildSpecsCard('المواصفات الخارجية', externalSpecs),
+            const SizedBox(height: 40),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD9A500), // أصفر داكن
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 3,
+                ),
+                onPressed: () {
+                   Get.to(() => PaymentPhaseView());
+                },
+                child: const Center(
+                  child: Text(
+                    'تم حفظ التفاصيل',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
-              SizedBox(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  OutlinedButton(
-                    onPressed: controller.goToEditInternal,
-                    child: Text("تعديل المواصفات"),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFFD9A500)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  ElevatedButton(
-                    onPressed: controller.confirmPrice,
-                    child: Text("موافقة على السعر"),
-                    style: ElevatedButton.styleFrom(backgroundColor: Color(0xFFFFC107)),
+                ),
+                onPressed: () {
+                  Get.back();
+                },
+                child: const Center(
+                  child: Text(
+                    'تعديل المواصفات',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFD9A500)),
                   ),
-                ],
-              )
-            ],
-          ),
-        );
-      }),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
     );
   }
 }

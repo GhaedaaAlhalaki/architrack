@@ -1,13 +1,16 @@
-import 'package:architrack/services/api_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart';
+
+import '../services/api_service.dart';
  // Adjust this import path as needed
 
 class ConsultationController extends GetxController {
   final ApiService _apiService = ApiService();
 
   var consultationText = ''.obs;
-  var consultationTitle = ''.obs; // New observable for the title
+  var consultationTitle = ''.obs; 
 
   void submitConsultation() async {
     if (consultationTitle.value.trim().isEmpty) {
@@ -34,7 +37,7 @@ class ConsultationController extends GetxController {
       confirmTextColor: Colors.white,
       buttonColor: Colors.amber[600],
       onConfirm: () async {
-        Get.back(); // Close the dialog
+        Get.back(); 
         try {
           await _apiService.post(
             '/consulting-requests/store',
@@ -49,7 +52,7 @@ class ConsultationController extends GetxController {
               colorText: Colors.green[900],
               snackPosition: SnackPosition.BOTTOM);
           consultationText.value = '';
-          consultationTitle.value = ''; // Clear the title after successful submission
+          consultationTitle.value = '';
         } catch (e) {
           Get.snackbar("خطأ", "فشل إرسال الاستشارة: $e",
               backgroundColor: Colors.red[100],

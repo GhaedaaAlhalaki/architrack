@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 
 
 class ModificationsController extends GetxController {
-  // قائمة التعديلات المخزنة
+ 
   var modifications = <Modification>[].obs;
 
-  // إرسال تعديل جديد
+
   void sendModification(String phaseId, String content) {
     if (content.trim().isEmpty) return;
 
@@ -18,7 +18,7 @@ class ModificationsController extends GetxController {
     modifications.add(modification);
   }
 
-  // استرجاع التعديلات حسب المرحلة
+
   List<Modification> getModificationsByPhase(String phaseId) {
     return modifications.where((m) => m.phaseId == phaseId).toList();
   }

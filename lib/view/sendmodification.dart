@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 class SendModificationPage extends StatelessWidget {
   final ModificationsController controller = Get.put(ModificationsController());
 
-  // مثال: معرف المرحلة يمكن تمريره من الصفحة السابقة
+  
   final String phaseId;
   final String phaseTitle;
   

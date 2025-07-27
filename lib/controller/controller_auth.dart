@@ -1,9 +1,11 @@
-import 'package:architrack/services/api_service.dart';
+
 import 'package:architrack/view/auth.dart';
 import 'package:architrack/view/sign_in.dart';
 import 'package:architrack/view/reset_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../services/api_service.dart';
 
 class AuthController2 extends GetxController {
   final ApiService apiService;

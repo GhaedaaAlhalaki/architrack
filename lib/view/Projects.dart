@@ -41,7 +41,7 @@ class ProjectsPage extends StatelessWidget {
   PreferredSizeWidget _buildCustomAppBar() {
     return AppBar(
       elevation: 4,
-      backgroundColor: Colors.amber[700],
+      backgroundColor: Colors.amber[600],
       title: const Text(
         '📁 مشاريعي',
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
@@ -147,7 +147,7 @@ class ProjectsPage extends StatelessWidget {
                 ),
                 Icon(
                   project.isFinished ? Icons.check_circle : Icons.hourglass_bottom,
-                  color: project.isFinished ? Colors.green.shade700 : Colors.orange.shade800,
+                  color: project.isFinished ? Colors.green.shade300 : Colors.amber.shade600,
                   size: 28,
                 ),
               ],
@@ -168,7 +168,7 @@ class ProjectsPage extends StatelessWidget {
                 minHeight: 10,
                 backgroundColor: Colors.amber.shade100,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  project.isFinished ? Colors.green.shade700 : Colors.orange.shade700,
+                  project.isFinished ? Colors.green.shade700 : Colors.amber.shade600,
                 ),
               ),
             ),

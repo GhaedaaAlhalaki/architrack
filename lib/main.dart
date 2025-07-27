@@ -26,8 +26,8 @@ void main() {
 
   final apiService = ApiService();                 // ✅ إنشاء خدمة API
   Get.put(apiService);                             // ✅ تسجيلها في GetX
-  Get.put(AuthController(apiService)); 
-   Get.put(AuthController2(apiService));            // ✅ تمريرها إلى AuthController
+  Get.put(AuthController(apiService));
+  Get.put(AuthController2(apiService));            // ✅ تمريرها إلى AuthController
 
   runApp(MyApp());
 }
@@ -37,9 +37,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-   //home: SplashView(),
-   //home:HomePage(),
-  home: AuthView(),
+      //home: SplashView(),
+      //home:HomePage(),
+      home: AuthView(),
 
     );
   }

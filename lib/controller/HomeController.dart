@@ -4,19 +4,17 @@ import 'package:get/get.dart';
 
 
 class HomeController extends GetxController {
-  // مؤشر التنقل السفلي
+  
   var pageIndex = 0.obs;
 
 
 
-  // التحكم في PageView
   final pageController = PageController();
   var currentPage = 0.obs;
 
-  // بحث
+  
   var searchQuery = ''.obs;
 
-  // قائمة المشاريع التي تظهر في السلايدر العلوي
   var allProjects = [
     {
       'title': 'مشروع سكني عصري',
@@ -34,7 +32,7 @@ class HomeController extends GetxController {
 
   RxList<Map<String, String>> displayedProjects = <Map<String, String>>[].obs;
 
-  // نماذج جاهزة (كروت)
+ 
   final sampleModels = [
     {
       'title': 'فيلا طابقين',
@@ -50,7 +48,6 @@ class HomeController extends GetxController {
     },
   ];
 
-  // تحذيرات الزبائن
 
   final RxList<Map<String, String>> customerWarnings = <Map<String, String>>[
   {
@@ -81,10 +78,9 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // عرض جميع المشاريع في البداية
+    
     displayedProjects.value = List.from(allProjects);
 
-    // تحديث المشاريع بناءً على البحث
     ever(searchQuery, (_) {
       if (searchQuery.value.isEmpty) {
         displayedProjects.value = List.from(allProjects);

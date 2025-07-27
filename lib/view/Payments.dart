@@ -5,7 +5,7 @@ import '../controller/Payments_Controller.dart';
 class PaymentsScreen extends StatelessWidget {
   final PaymentsController controller = Get.put(PaymentsController());
 
-  final Color? primaryYellow =  Colors.amber[600];
+  final Color? primaryYellow =  Colors.yellow.shade700;
   final Color primaryGrey = Colors.grey.shade800;
 
   @override
@@ -15,7 +15,7 @@ class PaymentsScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           elevation: 4,
-          backgroundColor: Colors.amber[700],
+          backgroundColor: Colors.amber[600],
           title: const Text(
             'مدفوعات المشروع',
             style: TextStyle(
@@ -33,9 +33,9 @@ class PaymentsScreen extends StatelessWidget {
           iconTheme: const IconThemeData(color: Colors.black),
 
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),  // زيادة ارتفاع الـ TabBar قليلاً
+            preferredSize: const Size.fromHeight(60),  
             child: TabBar(
-              isScrollable: true,  // السماح بالتمرير إذا ضاق المكان
+              isScrollable: true, 
               indicatorColor: Colors.black,
               labelColor: Colors.black,
               unselectedLabelColor: Colors.grey.shade700,
@@ -153,7 +153,7 @@ class PaymentsScreen extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.receipt_long, color: Colors.orange, size: 30),
+                leading: const Icon(Icons.receipt_long, color: Colors.yellow, size: 30),
                 title: Text(payment["desc"] ?? '',
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -201,7 +201,7 @@ class PaymentsScreen extends StatelessWidget {
           }),
           const SizedBox(height: 16),
 
-          // هنا استخدم ListView عمودي داخل Expanded
+          
           Expanded(
             child: ListView.builder(
               itemCount: controller.paymentMethods.length,
@@ -230,7 +230,7 @@ class PaymentsScreen extends StatelessWidget {
                     onTap: () => controller.selectPaymentMethod(index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      margin: const EdgeInsets.symmetric(vertical: 8), // فاصلة بين الطرق
+                      margin: const EdgeInsets.symmetric(vertical: 8), 
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isSelected ? primaryYellow : Colors.grey.shade200,

@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 
 class PaymentsController extends GetxController {
-  // بيانات مراحل المشروع مع حالة الدفع
+
   var projectStages = [
     {
       "name": "التصميم المعماري",
@@ -20,7 +20,7 @@ class PaymentsController extends GetxController {
     },
   ].obs;
 
-  // سجل المدفوعات (تاريخ، المرحلة، المبلغ)
+
   var paymentHistory = [
     {
       "desc": "التصميم المعماري",
@@ -29,7 +29,6 @@ class PaymentsController extends GetxController {
     },
   ].obs;
 
-  // طرق الدفع
   final paymentMethods = <Map<String, String>>[
     {"name": "بطاقة ائتمان", "icon": "credit_card"},
     {"name": "محفظة إلكترونية", "icon": "account_balance_wallet"},
@@ -37,12 +36,11 @@ class PaymentsController extends GetxController {
   ];
 
 
-  // لتحكم أي تبويب مفتوح من تفاصيل كل قسم (مثلاً تفاصيل مرحلة معينة)
   var selectedStageIndex = (-1).obs;
   var selectedHistoryIndex = (-1).obs;
   var selectedPaymentMethodIndex = (-1).obs;
 
-  // دالة لدفع مرحلة معينة (تغيير الحالة وإضافة للسجل)
+  
   void payStage(int index) {
     if (projectStages[index]["status"] == "بانتظار الدفع") {
       projectStages[index]["status"] = "مدفوع";
@@ -56,19 +54,16 @@ class PaymentsController extends GetxController {
     }
   }
 
-  // دالة لتحديد المرحلة المختارة (لعرض التفاصيل)
   void selectStage(int index) {
     selectedStageIndex.value =
     (selectedStageIndex.value == index) ? -1 : index;
   }
 
-  // دالة لتحديد سجل الدفع المختار (لعرض التفاصيل)
   void selectHistory(int index) {
     selectedHistoryIndex.value =
     (selectedHistoryIndex.value == index) ? -1 : index;
   }
 
-  // دالة لتحديد طريقة الدفع المختارة (لعرض التفاصيل)
   void selectPaymentMethod(int index) {
     selectedPaymentMethodIndex.value =
     (selectedPaymentMethodIndex.value == index) ? -1 : index;
