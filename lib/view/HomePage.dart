@@ -57,52 +57,6 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        backgroundColor: themeAmber,
-        elevation: 0,
-        title: Row(
-          children: [
-            GestureDetector(
-              onTap: () {
-                Get.to(() => ProfilePage()); 
-              },
-              child: const CircleAvatar(
-                backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=3'),
-                radius: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              'Lubaba aldbeis',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-
-
-        const Spacer(),
-            IconButton(
-              icon: const Icon(Icons.phone),
-              onPressed: () async {
-                final Uri phoneUri = Uri(scheme: 'tel', path: '0962058472');
-                if (await canLaunchUrl(phoneUri)) {
-                  await launchUrl(phoneUri);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('تعذر إجراء الاتصال!')),
-                  );
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.notifications),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('لديك إشعارات جديدة')),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
       body: Obx(() {
         if (controller.pageIndex.value == 0) {
           return SingleChildScrollView(
@@ -110,6 +64,54 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
+                AppBar(
+                  backgroundColor: themeAmber,
+                  elevation: 0,
+                  title: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Get.to(() => ProfilePage());
+                        },
+                        child: const CircleAvatar(
+                          backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=3'),
+                          radius: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Text(
+                        'Lubaba aldbeis',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.phone),
+                        onPressed: () async {
+                          final Uri phoneUri = Uri(scheme: 'tel', path: '0962058472');
+                          if (await canLaunchUrl(phoneUri)) {
+                            await launchUrl(phoneUri);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('تعذر إجراء الاتصال!')),
+                            );
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.notifications),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('لديك إشعارات جديدة')),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: TextFieldWidget(
@@ -123,7 +125,7 @@ class HomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                
+
                 SizedBox(
                   height: 220,
                   child: Column(
@@ -339,9 +341,9 @@ class HomePage extends StatelessWidget {
                           Expanded(
                             child: ElevatedButton(
                               onPressed: () {
-                          
-                                  Get.to(BuildingTypeSelectionPage());
-                                
+
+                                Get.to(BuildingTypeSelectionPage());
+
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.amber.shade600,
@@ -361,118 +363,119 @@ class HomePage extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 30),
-        Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Obx(() => ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        title: Text(
-        'تحذيرات الزبائن السابقين',
-        style: TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.bold,
-        color: Colors.amber.shade800,
-        ),
-        ),
-        children: [
-        ...controller.customerWarnings.map((warning) {
-        return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Card(
-        shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        ),
-        elevation: 4,
-        color: Colors.amber.shade50,
-        child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-        children: [
-        Container(
-        decoration: BoxDecoration(
-        color: Colors.amber.shade100,
-        borderRadius: BorderRadius.circular(30),
-        ),
-        width: 80,
-        height: 80,
-        child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: Image.network(
-        warning['image']!,
-        fit: BoxFit.cover,
-        ),
-        ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-        Text(
-        warning['name']!,
-        style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-        ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-        warning['warning']!,
-        style: const TextStyle(fontSize: 16),
-        ),
-        ],
-        ),
-        ),
-        ],
-        ),
-        ),
-        ),
-        );
-        }).toList(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Obx(() => ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(
+                      'تحذيرات الزبائن السابقين',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.amber.shade800,
+                      ),
+                    ),
+                    children: [
+                      ...controller.customerWarnings.map((warning) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 4,
+                            color: Colors.amber.shade50,
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.amber.shade100,
+                                      borderRadius: BorderRadius.circular(30),
+                                    ),
+                                    width: 80,
+                                    height: 80,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(30),
+                                      child: Image.network(
+                                        warning['image']!,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          warning['name']!,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          warning['warning']!,
+                                          style: const TextStyle(fontSize: 16),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
 
-        
-        Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Center(
-        child: OutlinedButton.icon(
-        icon: const Icon(Icons.add, color: Colors.amber),
-        label: const Text(
-        'إضافة تحذير جديد',
-        style: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-        color: Colors.amber,
-        ),
-        ),
-        style: OutlinedButton.styleFrom(
-        side: BorderSide(color: Colors.amber.shade700, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-        backgroundColor: Colors.amber.shade50,
-        shadowColor: Colors.amber.shade300,
-        elevation: 4,
-        ),
-        onPressed: () {
-        _showAddWarningDialog(Get.context!);
-        },
-        ),
-        ),
-        ),
-        ],
-        )),
-        ),]));
 
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Center(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.add, color: Colors.amber),
+                            label: const Text(
+                              'إضافة تحذير جديد',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.amber,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(color: Colors.amber.shade700, width: 2),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                              backgroundColor: Colors.amber.shade50,
+                              shadowColor: Colors.amber.shade300,
+                              elevation: 4,
+                            ),
+                            onPressed: () {
+                              _showAddWarningDialog(Get.context!);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  )),
+                ),
+              ],
+            ),
+          );
         }
-    else if (controller.pageIndex.value == 1) {
-   return ProjectsPage(); 
-    }
-    else if (controller.pageIndex.value == 2) {
-    return PaymentsScreen();  
-    }
-    else if (controller.pageIndex.value == 3) {
-    return FurnitureCompaniesPage(); 
-    }
+        else if (controller.pageIndex.value == 1) {
+          return ProjectsPage();
+        }
+        else if (controller.pageIndex.value == 2) {
+          return PaymentsScreen();
+        }
+        else if (controller.pageIndex.value == 3) {
+          return FurnitureCompaniesPage();
+        }
         else {
-
           return Center(
             child: Text(
               'صفحة غير معروفة',
@@ -480,7 +483,6 @@ class HomePage extends StatelessWidget {
             ),
           );
         }
-
       }),
       bottomNavigationBar: Obx(() => CurvedNavigationBar(
         backgroundColor: Colors.transparent,
@@ -498,7 +500,8 @@ class HomePage extends StatelessWidget {
         ],
       )),
     );
-  }}
+  }
+}
 void _showAddWarningDialog(BuildContext context) {
   final controller = Get.find<HomeController>();
   final warningController = TextEditingController();
@@ -529,7 +532,7 @@ void _showAddWarningDialog(BuildContext context) {
               final warning = warningController.text.trim();
 
               if (warning.isNotEmpty) {
-                controller.addWarning(warning); 
+                controller.addWarning(warning);
                 Navigator.of(context).pop();
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -543,4 +546,3 @@ void _showAddWarningDialog(BuildContext context) {
     },
   );
 }
-

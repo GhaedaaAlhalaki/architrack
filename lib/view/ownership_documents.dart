@@ -2,6 +2,8 @@ import 'package:architrack/controller/ownership_documents_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'contract_sign_view.dart';
+
 
 class OwnershipDocumentsView extends StatelessWidget {
   final controller = Get.put(OwnershipDocumentsController());
@@ -46,8 +48,11 @@ class OwnershipDocumentsView extends StatelessWidget {
             }).toList(),
             SizedBox(height: 26),
             ElevatedButton(
-              onPressed: controller.sendDocuments,
-              child: Text("إرسال المستندات"),
+              onPressed:() {
+                controller.sendDocuments;
+                Get.to(()=>ContractSignView());},
+                child: Text("إرسال المستندات"),
+
             ),
           ],
         ),

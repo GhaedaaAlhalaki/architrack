@@ -1,17 +1,18 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:collection/collection.dart';
 
 import '../services/api_service.dart';
-import '../view/building_screen.dart';
+import '../view/internal_details.dart';
 
 class ItemData {
   final int id;
   final String label;
   final IconData icon;
-  ItemData(this.id, this.label, this.icon);
+  final double? price;
 
-  // لكي نتمكن من مقارنة العناصر في DropdownButton
+  ItemData(this.id, this.label, this.icon, {this.price});
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -21,11 +22,10 @@ class ItemData {
   int get hashCode => id.hashCode;
 }
 
-
 class SpecificationItem {
   final int id;
   final String nameAr;
-  final String inputType; // "dropdown", "text", "checkbox"
+  final String inputType;
   final double? price;
   final IconData itemIcon;
   final List<ItemData> options;
@@ -41,7 +41,7 @@ class SpecificationItem {
     required this.itemIcon,
     this.options = const [],
     bool initialChecked = false,
-  }) : isChecked = initialChecked.obs; // تهيئة RxBool
+  }) : isChecked = initialChecked.obs;
 
   TextEditingController getController() {
     if (textController == null) {
@@ -50,15 +50,15 @@ class SpecificationItem {
     return textController!;
   }
 
-
   void disposeController() {
     textController?.dispose();
   }
 }
+
 class SpecificationCategory {
   final int id;
   final String nameAr;
-  final String type; // مثل "exterior"
+  final String type;
   final List<SpecificationItem> items;
 
   SpecificationCategory({
@@ -69,17 +69,16 @@ class SpecificationCategory {
   });
 }
 
-
 class ExternalSpecsController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
 
   int? buildingTypeId;
   String? specType;
+  List<Map<String, dynamic>>? existingSpecs;
 
   RxList<SpecificationCategory> categories = <SpecificationCategory>[].obs;
 
   RxMap<int, Rx<ItemData?>> selectedDropdownValues = <int, Rx<ItemData?>>{}.obs;
-
 
   RxBool isLoading = false.obs;
 
@@ -89,12 +88,14 @@ class ExternalSpecsController extends GetxController {
     if (Get.arguments != null) {
       buildingTypeId = Get.arguments['buildingTypeId'];
       specType = Get.arguments['type'];
+      if (Get.arguments['existingSpecs'] is List) {
+        existingSpecs = List<Map<String, dynamic>>.from(Get.arguments['existingSpecs']);
+        print('Received existingSpecs for pre-filling: $existingSpecs');
+      }
       print('Received buildingTypeId: $buildingTypeId, type: $specType');
     }
     fetchDataFromBackend();
   }
-
-
 
   Future<void> fetchDataFromBackend() async {
     isLoading.value = true;
@@ -132,16 +133,20 @@ class ExternalSpecsController extends GetxController {
               IconData itemIcon = _getIconForString(iconName, nameAr);
 
               List<ItemData> itemOptions = [];
-              if (inputType == 'dropdown' && itemJson['children'] is List && itemJson['children'].isNotEmpty) {
-                for (var optionJson in itemJson['children']) {
+
+              if (inputType == 'dropdown' && itemJson['options'] is List && itemJson['options'].isNotEmpty) {
+                for (var optionJson in itemJson['options']) {
+
+                  double? optionPrice = double.tryParse(optionJson['price']?.toString() ?? '');
                   itemOptions.add(ItemData(
                     optionJson['id'] ?? 0,
                     optionJson['name_ar'] ?? '',
-                    _getIconForString(optionJson['icon']),
+                    _getIconForString(optionJson['icon'], optionJson['name_ar']),
+                    price: optionPrice,
                   ));
                 }
               } else if (inputType == 'dropdown') {
-                print('Warning: Dropdown "$nameAr" has no options from backend. Will appear empty.');
+                print('Warning: Dropdown "$nameAr" (ID: $itemId) has no options from backend. Will appear empty.');
               }
 
               SpecificationItem item = SpecificationItem(
@@ -155,11 +160,29 @@ class ExternalSpecsController extends GetxController {
 
               currentCategoryItems.add(item);
 
-              if (inputType == 'dropdown') {
+              if (existingSpecs != null) {
+                final existingSpec = existingSpecs!.firstWhereOrNull((s) => s['id'] == itemId);
+                if (existingSpec != null) {
+                  if (item.inputType == 'dropdown') {
+                    final selectedOptionId = existingSpec['value'];
+                    final preSelectedOption = item.options.firstWhereOrNull((opt) => opt.id == selectedOptionId);
+                    if (preSelectedOption != null) {
+                      selectedDropdownValues[itemId] = Rx<ItemData?>(preSelectedOption);
+                    }
+                  } else if (item.inputType == 'text') {
+                    item.getController().text = existingSpec['value']?.toString() ?? '';
+                  } else if (item.inputType == 'checkbox') {
+                    item.isChecked.value = existingSpec['value'] == true;
+                  }
+                }
+              }
+
+              if (inputType == 'dropdown' && !selectedDropdownValues.containsKey(itemId)) {
                 selectedDropdownValues[itemId] = Rx<ItemData?>(null);
               }
             }
           }
+
           categories.add(SpecificationCategory(
             id: categoryJson['id'] ?? 0,
             nameAr: categoryJson['name_ar'] ?? '',
@@ -167,7 +190,6 @@ class ExternalSpecsController extends GetxController {
             items: currentCategoryItems,
           ));
         }
-
       } else {
         print('Error: Invalid response format or success is false. Response: $responseData');
         Get.snackbar(
@@ -193,7 +215,6 @@ class ExternalSpecsController extends GetxController {
   }
 
   IconData _getIconForString(String? iconName, [String? nameArFallback]) {
-
     if (iconName != null && iconName.isNotEmpty) {
       switch (iconName) {
         case 'Icons.crop_square': return Icons.crop_square;
@@ -218,14 +239,17 @@ class ExternalSpecsController extends GetxController {
         case 'Icons.local_parking': return Icons.local_parking;
         case 'Icons.grass': return Icons.grass;
         case 'Icons.fence': return Icons.fence;
-        case 'Icons.sewer_alert': return Icons.safety_check;
+        case 'Icons.safety_check': return Icons.safety_check;
         case 'Icons.wifi': return Icons.wifi;
         case 'Icons.local_gas_station': return Icons.local_gas_station;
-      // ... أضيفي أيقونات أخرى تعرفينها
+        case 'Icons.roofing': return Icons.roofing;
+        case 'Icons.color_lens': return Icons.color_lens;
+        case 'Icons.kitchen': return Icons.kitchen;
+        case 'Icons.bathtub': return Icons.bathtub;
+        case 'Icons.architecture': return Icons.architecture;
       }
     }
 
-    // إذا لم يكن iconName موجودًا أو لم يتطابق، حاول التخمين من nameArFallback
     if (nameArFallback != null && nameArFallback.isNotEmpty) {
       if (nameArFallback.contains('مداخل')) return Icons.door_front_door;
       if (nameArFallback.contains('موقع المدخل')) return Icons.location_on;
@@ -244,55 +268,84 @@ class ExternalSpecsController extends GetxController {
       if (nameArFallback.contains('واجهة')) return Icons.blur_on;
       if (nameArFallback.contains('نوافذ')) return Icons.window;
       if (nameArFallback.contains('سطح')) return Icons.roofing;
+      if (nameArFallback.contains('نوع السطح')) return Icons.roofing;
+      if (nameArFallback.contains('أنواع التشطيبات')) return Icons.format_paint;
+      if (nameArFallback.contains('ألوان الواجهة')) return Icons.color_lens;
+      if (nameArFallback.contains('أشكال النوافذ')) return Icons.window;
+      if (nameArFallback.contains('أشكال السطح')) return Icons.roofing;
+      if (nameArFallback.contains('حجر')) return Icons.architecture;
+      if (nameArFallback.contains('رخام')) return Icons.texture;
+      if (nameArFallback.contains('دهان')) return Icons.format_paint;
+      if (nameArFallback.contains('غرف النوم')) return Icons.bed;
+      if (nameArFallback.contains('الحمامات')) return Icons.bathtub;
+      if (nameArFallback.contains('المطابخ')) return Icons.kitchen;
+      if (nameArFallback.contains('المعيشة')) return Icons.label_important;
+      if (nameArFallback.contains('الأرضيات')) return Icons.dashboard;
+      if (nameArFallback.contains('الجدران')) return Icons.texture;
+      if (nameArFallback.contains('الأسقف')) return Icons.roofing;
+      if (nameArFallback.contains('الأبواب')) return Icons.door_front_door;
+      if (nameArFallback.contains('تكييف')) return Icons.air;
+      if (nameArFallback.contains('إنارة')) return Icons.lightbulb;
+      if (nameArFallback.contains('تدفئة')) return Icons.thermostat;
     }
 
     return Icons.help_outline;
   }
 
-  Future<void> submitExternalSpecs() async {
-    try {
-      final Map<String, dynamic> data = {};
 
-      for (var category in categories) {
-        for (var item in category.items) {
-          if (item.inputType == 'dropdown') {
-            data['${item.nameAr}_id'] = selectedDropdownValues[item.id]?.value?.id;
-          } else if (item.inputType == 'text') {
-            data[item.nameAr] = item.getController().text;
-          } else if (item.inputType == 'checkbox') {
-            data[item.nameAr] = item.isChecked.value;
-          }
+
+  List<Map<String, dynamic>> collectExternalSpecifications() {
+    final List<Map<String, dynamic>> specificationsList = [];
+
+    for (var category in categories) {
+      for (var item in category.items) {
+        if (item.inputType == 'dropdown') {
+          final selectedOption = selectedDropdownValues[item.id]?.value;
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": selectedOption?.id,
+            "price": selectedOption?.price,
+            "type": "external",
+          });
+        } else if (item.inputType == 'text') {
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": item.getController().text,
+            "price": item.price,
+            "type": "external",
+          });
+        } else if (item.inputType == 'checkbox') {
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": item.isChecked.value,
+            "price": item.price,
+            "type": "external",
+          });
         }
       }
-
-      data['building_type_id'] = buildingTypeId;
-      data['type'] = specType;
-
-      print('Data to be submitted: $data');
-
-      final response = await _apiService.post(
-        '/building-specifications', // هذا endpoint الإرسال
-        data,
-      );
-
-      print('Submission successful: $response');
-      Get.to(() => ResidentialDetailsView());
-
-    } catch (e) {
-      print('Error submitting data: $e');
-      Get.snackbar(
-        'خطأ في الإرسال',
-        'فشل في إرسال البيانات. يرجى التحقق من المدخلات.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
     }
+    return specificationsList;
+  }
+
+  void navigateToInternalSpecs() {
+    final List<Map<String, dynamic>> externalSpecsData = collectExternalSpecifications();
+
+    Get.to(() => InternalSpecsPage(), arguments: {
+      'buildingTypeId': buildingTypeId,
+      'type': 'interior',
+      'externalSpecs': externalSpecsData,
+      'existingSpecs': existingSpecs,
+    });
   }
 
   @override
   void onClose() {
-
     for (var category in categories) {
       for (var item in category.items) {
         if (item.inputType == 'text') {

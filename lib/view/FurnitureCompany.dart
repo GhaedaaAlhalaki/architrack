@@ -13,11 +13,9 @@ class FurnitureCompaniesPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('اقتراح شركات الأثاث'),
         centerTitle: true,
-        backgroundColor: Colors.amber[700],
-        elevation: 4,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-        ),
+        backgroundColor: Colors.amber[600],
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: Obx(() {
         return ListView.builder(

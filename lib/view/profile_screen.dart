@@ -1,8 +1,9 @@
 import 'dart:io';
-import 'package:architrack/controller/controller_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../controller/controller_profile.dart';
 
 
 class ProfilePage extends StatelessWidget {
@@ -81,11 +82,11 @@ class ProfilePage extends StatelessWidget {
               GestureDetector(
                 onTap: () => showImageSourceActionSheet(context),
                 child: Obx(() => CircleAvatar(
-                      radius: 100,
-                      backgroundImage: controller.profileImage.value != null
-                          ? FileImage(controller.profileImage.value!)
-                          : const AssetImage('assest/img6.jpg') as ImageProvider,
-                    )),
+                  radius: 100,
+                  backgroundImage: controller.profileImage.value != null
+                      ? FileImage(controller.profileImage.value!)
+                      : const AssetImage('assest/img6.jpg') as ImageProvider,
+                )),
               ),
               const SizedBox(height: 12),
 
@@ -99,65 +100,59 @@ class ProfilePage extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-            SingleChildScrollView(
-  scrollDirection: Axis.horizontal,
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      ElevatedButton.icon(
-        onPressed: () {
-          if (isEditing) {
-            controller.saveProfile(
-              newName: nameCtrl.text,
-              newEmail: emailCtrl.text,
-              newPhone: phoneCtrl.text,
-              newCity: cityCtrl.text,
-              newType: typeCtrl.text,
-              newAddress: addressCtrl.text,
-              newImage: controller.profileImage.value,
-            );
-          } else {
-            controller.toggleEdit();
-          }
-        },
-        icon: Icon(isEditing ? Icons.save : Icons.edit),
-        label: Text(isEditing ? "حفظ" : "تعديل"),
-      ),
-      const SizedBox(width: 10),
-      OutlinedButton.icon(
-        onPressed: () {},
-        icon: const Icon(Icons.add),
-        label: const Text("طلب مشروع"),
-      ),
-      const SizedBox(width: 10),
-      OutlinedButton.icon(
-        onPressed: controller.toggleProjectsVisibility,
-        icon: const Icon(Icons.folder),
-        label: const Text("مشاريعي"),
-      ),
-    ],
-  ),
-),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        if (isEditing) {
+                          controller.saveProfile(
+                            newName: nameCtrl.text,
+                            newEmail: emailCtrl.text,
+                            newPhone: phoneCtrl.text,
+                            newCity: cityCtrl.text,
+                            newType: typeCtrl.text,
+                            newAddress: addressCtrl.text,
+                            newImage: controller.profileImage.value,
+                          );
+                        } else {
+                          controller.toggleEdit();
+                        }
+                      },
+                      icon: Icon(isEditing ? Icons.save : Icons.edit),
+                      label: Text(isEditing ? "حفظ" : "تعديل"),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      onPressed: controller.toggleProjectsVisibility,
+                      icon: const Icon(Icons.folder),
+                      label: const Text("مشاريعي"),
+                    ),
+                  ],
+                ),
+              ),
 
               const SizedBox(height: 30),
 
               isEditing
                   ? Column(
-                      children: [
-                        TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: "رقم الجوال")),
-                        TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: "المدينة")),
-                        TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: "نوع العميل")),
-                        TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: "العنوان")),
-                      ],
-                    )
+                children: [
+                  TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: "رقم الجوال")),
+                  TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: "المدينة")),
+                  TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: "نوع العميل")),
+                  TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: "العنوان")),
+                ],
+              )
                   : Column(
-                      children: [
-                        _InfoRow(icon: Icons.phone, label: "رقم الجوال", value: controller.phone.value),
-                        _InfoRow(icon: Icons.home, label: "المدينة", value: controller.city.value),
-                        _InfoRow(icon: Icons.category, label: "نوع العميل", value: controller.type.value),
-                        _InfoRow(icon: Icons.location_on, label: "العنوان", value: controller.address.value),
-                      ],
-                    ),
+                children: [
+                  _InfoRow(icon: Icons.phone, label: "رقم الجوال", value: controller.phone.value),
+                  _InfoRow(icon: Icons.home, label: "المدينة", value: controller.city.value),
+                  _InfoRow(icon: Icons.category, label: "نوع العميل", value: controller.type.value),
+                  _InfoRow(icon: Icons.location_on, label: "العنوان", value: controller.address.value),
+                ],
+              ),
 
               const SizedBox(height: 30),
 
@@ -170,9 +165,9 @@ class ProfilePage extends StatelessWidget {
                     const Text("المشاريع المسلّمة:", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
                     ...controller.deliveredProjects.map((project) => ListTile(
-                          leading: const Icon(Icons.check_circle, color: Colors.green),
-                          title: Text(project),
-                        )),
+                      leading: const Icon(Icons.check_circle, color: Colors.green),
+                      title: Text(project),
+                    )),
                     const SizedBox(height: 30),
                   ],
                 );
