@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 class ApiService {
-  final String baseUrl = 'http://10.91.164.1:8000/api';
+  final String baseUrl = 'http://10.211.72.1:8000/api';
   String? _token;
 
   Future<void> _loadTokenFromPrefs() async {
@@ -30,10 +30,9 @@ class ApiService {
     if (authRequired) {
       await _loadTokenFromPrefs();
       if (_token == null) {
-// ✅ لا يوجد توجيه هنا. فقط نبلغ بحدوث خطأ أو نرمي استثناء.
+
         print('Error: Authentication token is missing for a required authenticated request.');
-// يمكنك رمي استثناء خاص هنا إذا أردت التعامل معه بشكل مختلف في الكنترولر
-// throw MissingAuthTokenException('Authentication token is missing.');
+
       }
     }
 
@@ -56,22 +55,21 @@ class ApiService {
 
   Future<Map<String, dynamic>> get(
       String endpoint, {
-        Map<String, dynamic>? queryParameters, // تم تغييرها إلى dynamic
+        Map<String, dynamic>? queryParameters,
         Map<String, String>? headers,
         bool authRequired = true,
       }) async {
     Uri uri = Uri.parse('$baseUrl$endpoint');
 
-    // بناء الـ URL مع query parameters إذا وجدت
     if (queryParameters != null && queryParameters.isNotEmpty) {
       uri = uri.replace(queryParameters: queryParameters.map(
-            (key, value) => MapEntry(key, value.toString()), // تحويل القيم إلى String
+            (key, value) => MapEntry(key, value.toString()),
       ));
     }
 
     final finalHeaders = await _buildHeaders(authRequired: authRequired, customHeaders: headers);
     final response = await http.get(
-      uri, // تمرير الـ Uri المكتملة هنا
+      uri,
       headers: finalHeaders,
     );
 
@@ -126,16 +124,15 @@ class ApiService {
     return _handleResponse(response);
   }
 
-// دالة موحدة لمعالجة الاستجابات
   Map<String, dynamic> _handleResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return response.body.isNotEmpty ? json.decode(response.body) : {};
     } else if (response.statusCode == 401) {
       print('Unauthorized (401): ${response.body}');
-      setToken(null); // مسح التوكن المخزن في SharedPreferences
+      setToken(null);
 
 
-// ✅ التعديل هنا: رمي استثناء ليتم التعامل معه في Controller
+
       throw Exception('Unauthorized: Session expired or invalid token.');
     } else {
       String errorMessage = 'فشل في الاتصال: ${response.statusCode}';

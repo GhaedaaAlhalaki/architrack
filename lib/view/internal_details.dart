@@ -1,398 +1,388 @@
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-// import '../controller/controller_Pricedatelisbuild.dart';
-// import 'price_screen.dart';
-
-// class InternalSpecsPage extends StatelessWidget {
-//   final SummaryController controller = Get.find();
-
-//   final _formKey = GlobalKey<FormState>();
-//   final Map<String, TextEditingController> textControllers = {
-//     'عدد غرف النوم': TextEditingController(),
-//     'عدد دورات المياه': TextEditingController(),
-//     'عدد الصالات': TextEditingController(),
-//     'عدد المطابخ': TextEditingController(),
-//   };
-
-//   final Map<String, String> finishingOptions = {
-//     'نوع الأرضيات': 'رخام',
-//     'نوع الجدران': 'دهان',
-//     'نوع الأسقف': 'جبس',
-//   };
-
-//   final Map<String, bool> systems = {
-//     'نظام تكييف': false,
-//     'نظام إنارة': false,
-//     'نظام تدفئة': false,
-//   };
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.grey[100],
-//       appBar: AppBar(
-//         title: Text('المواصفات الداخلية'),
-//         centerTitle: true,
-//         backgroundColor: Colors.amber[600],
-//         foregroundColor: Colors.white,
-//       ),
-//       body: Form(
-//         key: _formKey,
-//         child: SingleChildScrollView(
-//           padding: EdgeInsets.all(16),
-//           child: Column(
-//             children: [
-//               _animatedCard(
-//                 index: 0,
-//                 child: _buildCardWithTitle(
-//                   title: 'المواصفات الأساسية',
-//                   child: Column(
-//                     children: textControllers.entries.map((entry) {
-//                       return Padding(
-//                         padding: const EdgeInsets.only(bottom: 12),
-//                         child: TextFormField(
-//                           controller: entry.value,
-//                           decoration: InputDecoration(
-//                             labelText: entry.key,
-//                             border: OutlineInputBorder(),
-//                           ),
-//                           keyboardType: TextInputType.number,
-//                         ),
-//                       );
-//                     }).toList(),
-//                   ),
-//                 ),
-//               ),
-//               _animatedCard(
-//                 index: 1,
-//                 child: _buildCardWithTitle(
-//                   title: 'التشطيبات الداخلية',
-//                   child: Column(
-//                     children: finishingOptions.entries.map((entry) {
-//                       return Padding(
-//                         padding: const EdgeInsets.only(bottom: 12),
-//                         child: DropdownButtonFormField<String>(
-//                           decoration: InputDecoration(
-//                             labelText: entry.key,
-//                             border: OutlineInputBorder(),
-//                           ),
-//                           value: entry.value,
-//                           iconEnabledColor: Colors.amber[600],
-//                           onChanged: (val) {
-//                             if (val != null) finishingOptions[entry.key] = val;
-//                           },
-//                           items: ['رخام', 'سيراميك', 'باركيه', 'دهان', 'ورق جدران', 'جبس']
-//                               .map((item) => DropdownMenuItem(
-//                                     value: item,
-//                                     child: Text(item),
-//                                   ))
-//                               .toList(),
-//                         ),
-//                       );
-//                     }).toList(),
-//                   ),
-//                 ),
-//               ),
-//               _animatedCard(
-//                 index: 2,
-//                 child: _buildCardWithTitle(
-//                   title: 'الأنظمة الذكية',
-//                   child: Column(
-//                     children: systems.entries.map((entry) {
-//                       return SwitchListTile(
-//                         title: Text(entry.key),
-//                         activeColor: Colors.amber[600],
-//                         value: entry.value,
-//                         onChanged: (val) {
-//                           systems[entry.key] = val;
-//                         },
-//                       );
-//                     }).toList(),
-//                   ),
-//                 ),
-//               ),
-//               SizedBox(height: 20),
-//               TweenAnimationBuilder(
-//                 tween: Tween<double>(begin: 0.8, end: 1.0),
-//                 duration: Duration(milliseconds: 500),
-//                 curve: Curves.easeOutBack,
-//                 builder: (context, value, child) {
-//                   return Transform.scale(
-//                     scale: value,
-//                     child: child,
-//                   );
-//                 },
-//                 child: ElevatedButton.icon(
-//                   style: ElevatedButton.styleFrom(
-//                     backgroundColor: Colors.amber[600],
-//                     foregroundColor: Colors.white,
-//                     minimumSize: Size(double.infinity, 50),
-//                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(12),
-//                     ),
-//                     elevation: 6,
-//                   ),
-//                   onPressed: () {
-//                     Map<String, String> allSpecs = {};
-
-//                     // تجميع المواصفات
-//                     textControllers.forEach((key, controller) {
-//                       allSpecs[key] = controller.text;
-//                     });
-//                     allSpecs.addAll(finishingOptions);
-//                     systems.forEach((key, val) {
-//                       allSpecs[key] = val ? "نعم" : "لا";
-//                     });
-
-//                     controller.updateInternalSpecs(allSpecs);
-
-//                     // الانتقال إلى صفحة السعر
-//                     Get.to(() => FinalSummaryView());
-//                   },
-//                   icon: Icon(Icons.check),
-//                   label: Text('تم حفظ التفاصيل'),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildCardWithTitle({required String title, required Widget child}) {
-//     return Card(
-//       color: Colors.white,
-//       margin: EdgeInsets.only(bottom: 16),
-//       elevation: 4,
-//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-//       child: Padding(
-//         padding: EdgeInsets.all(16),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-//             Divider(),
-//             child,
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _animatedCard({required Widget child, required int index}) {
-//     return TweenAnimationBuilder<Offset>(
-//       tween: Tween<Offset>(begin: Offset(0, 0.3), end: Offset.zero),
-//       duration: Duration(milliseconds: 400 + index * 150),
-//       curve: Curves.easeOut,
-//       builder: (context, offset, childWidget) {
-//         return Transform.translate(
-//           offset: offset * 100,
-//           child: Opacity(
-//             opacity: 1 - offset.dy,
-//             child: childWidget,
-//           ),
-//         );
-//       },
-//       child: child,
-//     );
-//   }
-// }
-
-
-import 'package:architrack/view/price_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controller/InternatDetails_controller.dart';
-import '../controller/controller_Pricedatelisbuild.dart';
-
 
 class InternalSpecsPage extends StatelessWidget {
-  final controller = Get.put(InternalSpecsController());
+  final InternalSpecsController controller = Get.put(InternalSpecsController());
+
+  InternalSpecsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: Text('المواصفات الداخلية'),
+        title: const Text('المواصفات الداخلية'),
         centerTitle: true,
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
+        elevation: 0,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _animatedCard(
-              index: 0,
-              child: _buildCardWithTap(
-                title: 'المواصفات الأساسية',
-                child: Column(
-                  children: [
-                    _buildTextField(controller.bedrooms, 'عدد غرف النوم', Icons.bed),
-                    SizedBox(height: 12),
-                    _buildTextField(controller.bathrooms, 'عدد دورات المياه', Icons.bathtub),
-                    SizedBox(height: 12),
-                    _buildTextField(controller.halls, 'عدد الصالات', Icons.weekend),
-                    SizedBox(height: 12),
-                    _buildTextField(controller.kitchens, 'عدد المطابخ', Icons.kitchen),
-                  ],
+      body: Obx(
+            () {
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (controller.categories.isEmpty) {
+            return const Center(child: Text('لا توجد بيانات مواصفات لعرضها.'));
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                ...controller.categories.asMap().entries.map((categoryEntry) {
+                  int categoryIndex = categoryEntry.key;
+                  SpecificationCategory category = categoryEntry.value;
+
+                  int itemOffset = 0;
+
+                  return _animatedCard(
+                    index: categoryIndex,
+                    child: _buildCardWithTap(
+                      title: category.nameAr,
+                      child: Column(
+                        children: category.items.map((item) {
+                          final currentItemOffset = itemOffset++;
+                          if (item.inputType == 'dropdown') {
+                            return _animatedItem(
+                              index: currentItemOffset,
+                              child: Column(
+                                children: [
+                                  _buildDynamicDropdown(item),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                            );
+                          } else if (item.inputType == 'text') {
+                            return _animatedItem(
+                              index: currentItemOffset,
+                              child: Column(
+                                children: [
+                                  _buildDynamicTextField(item),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                            );
+                          } else if (item.inputType == 'checkbox') {
+                            return _animatedItem(
+                              index: currentItemOffset,
+                              child: Column(
+                                children: [
+                                  _buildDynamicCheckbox(item),
+                                  const SizedBox(height: 4),
+                                ],
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                }).toList(),
+
+                const SizedBox(height: 20),
+
+                TweenAnimationBuilder(
+                    tween: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero),
+                    duration: const Duration(milliseconds: 600),
+                    curve: Curves.easeOutBack,
+                    builder: (context, offset, child) {
+                      return Transform.translate(
+                        offset: offset * 50,
+                        child: Opacity(
+                          opacity: (1.0 - offset.dy).clamp(0.0, 1.0),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber[600],
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 55),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        elevation: 8,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      ),
+                      onPressed: () {
+                        controller.navigateToPricingPage();
+                      },
+                      icon: const Icon(Icons.arrow_forward_ios, size: 20),
+                      label: const Text('التالي', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    )
                 ),
-              ),
+              ],
             ),
-            _animatedCard(
-              index: 1,
-              child: _buildCardWithTap(
-                title: 'التشطيبات الداخلية',
-                child: Obx(() => Column(
-                  children: [
-                    _buildDropdown(controller.flooringOptions, controller.selectedFlooring, 'نوع الأرضيات'),
-                    SizedBox(height: 12),
-                    _buildDropdown(controller.wallOptions, controller.selectedWall, 'نوع الجدران'),
-                    SizedBox(height: 12),
-                    _buildDropdown(controller.ceilingOptions, controller.selectedCeiling, 'نوع الأسقف'),
-                  ],
-                )),
-              ),
-            ),
-            _animatedCard(
-              index: 2,
-              child: _buildCardWithTap(
-                title: 'الأنظمة الذكية',
-                child: Obx(() => Column(
-                  children: controller.smartSystems.entries.map((entry) {
-                    final label = entry.key;
-                    final value = entry.value;
-                    final icon = controller.smartSystemIcons[label];
-                    return Obx(() => AnimatedContainer(
-                          duration: Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          decoration: BoxDecoration(
-                            color: value.value ? Colors.amber[200] : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          margin: EdgeInsets.symmetric(vertical: 4),
-                          child: SwitchListTile(
-                            value: value.value,
-                            onChanged: (val) => value.value = val,
-                            activeColor: Colors.amber[600],
-                            title: Row(
-                              children: [
-                                Icon(icon, color: Colors.black),
-                                SizedBox(width: 8),
-                                Text(label),
-                              ],
-                            ),
-                          ),
-                        ));
-                  }).toList(),
-                )),
-              ),
-            ),
-            SizedBox(height: 20),
-            TweenAnimationBuilder(
-              tween: Tween<double>(begin: 0.8, end: 1.0),
-              duration: Duration(milliseconds: 500),
-              curve: Curves.easeOutBack,
-              builder: (context, value, child) {
-                return Transform.scale(scale: value, child: child);
-              },
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amber[600],
-                  foregroundColor: Colors.white,
-                  minimumSize: Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 6,
-                ),
-                onPressed: () {
-                  final summaryController = Get.find<SummaryController>();
-                  summaryController.updateInternalSpecs(controller.collectInternalSpecs());
-                  Get.to(() => FinalSummaryView());
-                },
-                icon: Icon(Icons.save),
-                label: Text('تم حفظ التفاصيل'),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+
+  Widget _animatedItem({required Widget child, required int index}) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 400 + index * 100),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, childWidget) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1 - value) * 20),
+            child: childWidget,
+          ),
+        );
+      },
+      child: child,
     );
   }
 
   Widget _buildCardWithTap({required String title, required Widget child}) {
     final tapped = false.obs;
     return Obx(() => GestureDetector(
-          onTapDown: (_) => tapped.value = true,
-          onTapUp: (_) => tapped.value = false,
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 150),
-            transform: tapped.value
-                ? Matrix4.translationValues(0, -2, 0)
-                : Matrix4.translationValues(0, 0, 0),
-            child: _buildCard(title: title, child: child),
-          ),
-        ));
+      onTapDown: (_) => tapped.value = true,
+      onTapUp: (_) => tapped.value = false,
+      onTapCancel: () => tapped.value = false,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        transform: tapped.value
+            ? Matrix4.translationValues(0, -2, 0)
+            : Matrix4.translationValues(0, 0, 0),
+        child: _buildCard(title: title, child: child),
+      ),
+    ));
   }
 
   Widget _buildCard({required String title, required Widget child}) {
     return Card(
       color: Colors.white,
-      margin: EdgeInsets.only(bottom: 16),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Divider(),
-          child,
-        ]),
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title.isNotEmpty) ...[
+              Text(title,
+                  style:  TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color:Colors.grey.shade700)),
+              const Divider(
+                  height: 25, thickness: 1.5, color: Colors.grey),
+            ],
+            child,
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, String label, IconData icon) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(),
-        prefixIcon: Icon(icon, color: Colors.black),
-      ),
-    );
-  }
+  Widget _buildDynamicDropdown(SpecificationItem item) {
+    Rx<ItemData?>? selectedValue = controller.selectedDropdownValues[item.id];
 
-  Widget _buildDropdown(RxList<String> items, RxnString selected, String label) {
-    return DropdownButtonFormField<String>(
+    if (selectedValue == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Obx(() => DropdownButtonFormField<ItemData>(
       decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(),
+        labelText: item.nameAr,
+        labelStyle: const TextStyle(color: Colors.black87),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade400),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(
+              color: Colors.amber[700]!, width: 2),
+        ),
+        prefixIcon: Icon(item.itemIcon, color: Colors.grey.shade900),
+
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-      value: selected.value,
+      value: selectedValue.value,
+      icon: const Icon(Icons.arrow_drop_down, color: Colors.black54),
       iconEnabledColor: Colors.amber[600],
-      onChanged: (val) => selected.value = val,
-      items: items.map((item) {
+      onChanged: (val) {
+        selectedValue.value = val;
+      },
+      dropdownColor: Colors.amber[100],
+      items: item.options.map((option) {
         return DropdownMenuItem(
-          value: item,
-          child: Text(item),
+          value: option,
+          child: Padding(
+            padding:
+            const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+            child: Row(
+              children: [
+                Icon(option.icon, color: Colors.blueGrey),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(option.label,
+                        style: const TextStyle(fontSize: 16))),
+
+                if (option.price != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: Text(
+                      '${option.price!.toStringAsFixed(2)} SR',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.green[700],
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         );
       }).toList(),
+      hint: item.options.isEmpty
+          ? const Text(
+          'لا توجد خيارات متاحة. (يرجى التحقق من بيانات الخادم)',
+          style: TextStyle(color: Colors.grey))
+          : const Text('اختر خيارًا', style: TextStyle(color: Colors.grey)),
+      isExpanded: true,
+      menuMaxHeight: Get.height * 0.4,
+    ));
+  }
+
+  Widget _buildDynamicTextField(SpecificationItem item) {
+    return TextFormField(
+      controller: item.getController(),
+      decoration: InputDecoration(
+        labelText: item.nameAr,
+        labelStyle: const TextStyle(color: Colors.black87),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade400),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.amber[700]!, width: 2),
+        ),
+        prefixIcon: Icon(item.itemIcon, color: Colors.grey.shade900),
+        suffixIcon: item.price != null
+            ? Padding(
+          padding: const EdgeInsets.only(right: 12.0),
+          child: Text('${item.price!.toStringAsFixed(2)} SR',
+              style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.green[700],
+                  fontWeight: FontWeight.bold)),
+        )
+            : null,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+      keyboardType:
+      item.nameAr.contains('عدد') ? TextInputType.number : TextInputType.text,
+      style: const TextStyle(
+          fontSize: 16, color: Colors.black),
     );
+  }
+
+  Widget _buildDynamicCheckbox(SpecificationItem item) {
+    return Obx(() {
+      bool isOn = item.isChecked.value;
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
+          color: isOn
+              ? Colors.amber[100]
+              : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isOn
+                ? Colors.amber.shade400
+                : Colors.grey.shade300,
+            width: isOn ? 1.5 : 1.0,
+          ),
+          boxShadow: isOn
+              ? [
+            BoxShadow(
+              color: Colors.amber.shade100.withOpacity(0.5),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ]
+              : [],
+        ),
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding:
+        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: SwitchListTile(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(item.itemIcon, color: Colors.grey.shade900, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.nameAr,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                      overflow: TextOverflow.visible,
+                      maxLines: 3,
+                    ),
+                  ),
+                ],
+              ),
+              if (item.price != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '${item.price!.toStringAsFixed(2)} SR',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.green[700],
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          activeColor: Colors.amber[600],
+          inactiveThumbColor: Colors.grey.shade400,
+          inactiveTrackColor: Colors.grey.shade200,
+          value: isOn,
+          onChanged: (val) => item.isChecked.value = val,
+        ),
+      );
+    });
   }
 
   Widget _animatedCard({required Widget child, required int index}) {
     return TweenAnimationBuilder<Offset>(
-      tween: Tween<Offset>(begin: Offset(0, 0.3), end: Offset.zero),
+      tween: Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero),
       duration: Duration(milliseconds: 400 + index * 150),
       curve: Curves.easeOut,
       builder: (context, offset, childWidget) {
         return Transform.translate(
           offset: offset * 100,
           child: Opacity(
-            opacity: 1 - offset.dy,
+            opacity: (1 - offset.dy).clamp(0.0, 1.0),
             child: childWidget,
           ),
         );

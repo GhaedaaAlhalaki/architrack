@@ -7,8 +7,10 @@ import 'package:architrack/view/HomePage.dart';
 import 'package:architrack/view/auth.dart';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';//
 import 'package:get/get.dart';
+
+import 'controller/controller_Pricedatelisbuild.dart';
 
 
 class MyHttpOverrides extends HttpOverrides {
@@ -24,11 +26,10 @@ void main() {
     HttpOverrides.global = MyHttpOverrides();
   }
 
-  final apiService = ApiService();                 // ✅ إنشاء خدمة API
-  Get.put(apiService);                             // ✅ تسجيلها في GetX
+  final apiService = ApiService(); 
+  Get.put(apiService);
   Get.put(AuthController(apiService));
-  Get.put(AuthController2(apiService));            // ✅ تمريرها إلى AuthController
-
+  Get.put(AuthController2(apiService));
   runApp(MyApp());
 }
 

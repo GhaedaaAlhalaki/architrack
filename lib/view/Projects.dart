@@ -40,18 +40,11 @@ class ProjectsPage extends StatelessWidget {
 
   PreferredSizeWidget _buildCustomAppBar() {
     return AppBar(
-      elevation: 4,
-      backgroundColor: Colors.amber[600],
-      title: const Text(
-        '📁 مشاريعي',
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
-      ),
+      title: const Text('مشاريعي'),
       centerTitle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(20),
-        ),
-      ),
+      backgroundColor: Colors.amber[600],
+      foregroundColor: Colors.white,
+      elevation: 0,
     );
   }
 
@@ -104,8 +97,8 @@ class ProjectsPage extends StatelessWidget {
   }
 
   Widget _buildProjectCard(Project project) {
-    final gradientStart = Colors.amber.shade200;
-    final gradientEnd = Colors.amber.shade600;
+    final gradientStart = Colors.amber.shade100;
+    final gradientEnd = Colors.amber.shade400;
 
     return InkWell(
       onTap: () {

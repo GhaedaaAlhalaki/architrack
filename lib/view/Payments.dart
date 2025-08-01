@@ -5,7 +5,7 @@ import '../controller/Payments_Controller.dart';
 class PaymentsScreen extends StatelessWidget {
   final PaymentsController controller = Get.put(PaymentsController());
 
-  final Color? primaryYellow =  Colors.yellow.shade700;
+  final Color? primaryYellow =  Colors.amber[600];
   final Color primaryGrey = Colors.grey.shade800;
 
   @override
@@ -14,57 +14,40 @@ class PaymentsScreen extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          elevation: 4,
-          backgroundColor: Colors.amber[600],
-          title: const Text(
-            'مدفوعات المشروع',
-            style: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 22,
-            ),
-          ),
+          title: const Text('المدفوعات'),
           centerTitle: true,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(20),
-            ),
-          ),
-          iconTheme: const IconThemeData(color: Colors.black),
+          backgroundColor: Colors.amber[600],
+          foregroundColor: Colors.white,
 
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),  
-            child: TabBar(
-              isScrollable: true, 
-              indicatorColor: Colors.black,
-              labelColor: Colors.black,
-              unselectedLabelColor: Colors.grey.shade700,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              tabs: const [
-                Tab(
-                  child: Text(
-                    'مراحل\nالمشروع',
-                    textAlign: TextAlign.center,
-                  ),
+
+          bottom: TabBar(
+            isScrollable: true,
+            indicatorColor: Colors.black,
+            labelColor: Colors.black,
+            unselectedLabelColor: Colors.grey.shade700,
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            tabs: const [
+              Tab(
+                child: Text(
+                  'مراحل\nالمشروع',
+                  textAlign: TextAlign.center,
                 ),
-                Tab(
-                  child: Text(
-                    'سجل\nالمدفوعات',
-                    textAlign: TextAlign.center,
-                  ),
+              ),
+              Tab(
+                child: Text(
+                  'سجل\nالمدفوعات',
+                  textAlign: TextAlign.center,
                 ),
-                Tab(
-                  child: Text(
-                    'طرق\nالدفع',
-                    textAlign: TextAlign.center,
-                  ),
+              ),
+              Tab(
+                child: Text(
+                  'طرق\nالدفع',
+                  textAlign: TextAlign.center,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-
-
         body: TabBarView(
           children: [
             _buildProjectStages(),
@@ -201,7 +184,7 @@ class PaymentsScreen extends StatelessWidget {
           }),
           const SizedBox(height: 16),
 
-          
+
           Expanded(
             child: ListView.builder(
               itemCount: controller.paymentMethods.length,
@@ -230,7 +213,7 @@ class PaymentsScreen extends StatelessWidget {
                     onTap: () => controller.selectPaymentMethod(index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      margin: const EdgeInsets.symmetric(vertical: 8), 
+                      margin: const EdgeInsets.symmetric(vertical: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isSelected ? primaryYellow : Colors.grey.shade200,

@@ -13,12 +13,14 @@ class ProfileController extends GetxController {
 
   var profileImage = Rx<File?>(null);
 
+  // قائمة المشاريع المسلمة
   var deliveredProjects = <String>[
     'مشروع بناء في الرياض - تم التسليم',
     'تصميم داخلي لفلة - تم التسليم',
     'إعادة ترميم واجهة منزل - تم التسليم',
   ].obs;
 
+  // حالة ظهور المشاريع
   var showProjects = false.obs;
 
   void toggleEdit() {

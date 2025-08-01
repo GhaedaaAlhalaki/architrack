@@ -1,149 +1,383 @@
-// import 'package:get/get.dart';
-// import 'package:untitled17/controller/controller_Pricedatelisbuild.dart';
-
-// class InternalSpecsController extends GetxController {
-//   final RxMap<String, RxString> basicSpecs = <String, RxString>{}.obs;
-//   final RxMap<String, RxString> finishingSpecs = <String, RxString>{}.obs;
-//   final RxMap<String, RxBool> smartSystems = <String, RxBool>{}.obs;
-
-//   final Rx<BuildingType?> buildingType = Rx<BuildingType?>(null);
-
-//   void setBuildingType(BuildingType type) {
-//     buildingType.value = type;
-//     _initializeSpecs();
-//   }
-
-//   void _initializeSpecs() {
-//     // مثال مواصفات أساسية
-//     final basic = ["عدد غرف النوم", "عدد دورات المياه", "عدد الصالات", "عدد المطابخ"];
-//     for (var item in basic) {
-//       if (!basicSpecs.containsKey(item)) {
-//         basicSpecs[item] = ''.obs;
-//       }
-//     }
-
-//     // مثال تشطيبات
-//     final finishing = ["نوع الأرضيات", "نوع الجدران", "نوع الأسقف"];
-//     for (var item in finishing) {
-//       if (!finishingSpecs.containsKey(item)) {
-//         finishingSpecs[item] = 'رخام'.obs;
-//       }
-//     }
-
-//     // مثال أنظمة ذكية
-//     final smart = ["نظام التكييف", "كاميرات مراقبة", "نظام إنارة", "نظام تدفئة"];
-//     for (var item in smart) {
-//       if (!smartSystems.containsKey(item)) {
-//         smartSystems[item] = false.obs;
-//       }
-//     }
-//   }
-
-//   void updateBasicSpec(String key, String value) {
-//     if (basicSpecs.containsKey(key)) {
-//       basicSpecs[key]!.value = value;
-//     }
-//   }
-
-//   void updateFinishingSpec(String key, String value) {
-//     if (finishingSpecs.containsKey(key)) {
-//       finishingSpecs[key]!.value = value;
-//     }
-//   }
-
-//   void updateSmartSystem(String key, bool value) {
-//     if (smartSystems.containsKey(key)) {
-//       smartSystems[key]!.value = value;
-//     }
-//   }
-
-//   Map<String, String> getAllSpecs() {
-//     final Map<String, String> result = {};
-//     basicSpecs.forEach((key, value) {
-//       result[key] = value.value;
-//     });
-//     finishingSpecs.forEach((key, value) {
-//       result[key] = value.value;
-//     });
-//     smartSystems.forEach((key, value) {
-//       result[key] = value.value ? 'نعم' : 'لا';
-//     });
-//     return result;
-//   }
-// }
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../services/api_service.dart';
+import '../view/price_screen.dart';
+import 'controller_Pricedatelisbuild.dart';
+
+class ItemData {
+  final int id;
+  final String label;
+  final IconData icon;
+  final double? price;
+
+  ItemData(this.id, this.label, this.icon, {this.price});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ItemData && runtimeType == other.runtimeType && id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class SpecificationItem {
+  final int id;
+  final String nameAr;
+  final String inputType;
+  final double? price;
+  final IconData itemIcon;
+  final List<ItemData> options;
+
+  RxBool isChecked;
+  TextEditingController? textController;
+
+  SpecificationItem({
+    required this.id,
+    required this.nameAr,
+    required this.inputType,
+    this.price,
+    required this.itemIcon,
+    this.options = const [],
+    bool initialChecked = false,
+  }) : isChecked = initialChecked.obs;
+
+  TextEditingController getController() {
+    if (textController == null) {
+      textController = TextEditingController();
+    }
+    return textController!;
+  }
+
+  void disposeController() {
+    textController?.dispose();
+  }
+}
+
+class SpecificationCategory {
+  final int id;
+  final String nameAr;
+  final String type;
+  final List<SpecificationItem> items;
+
+  SpecificationCategory({
+    required this.id,
+    required this.nameAr,
+    required this.type,
+    required this.items,
+  });
+}
+
 
 class InternalSpecsController extends GetxController {
-  // المواصفات الأساسية
-  final bedrooms = TextEditingController();
-  final bathrooms = TextEditingController();
-  final halls = TextEditingController();
-  final kitchens = TextEditingController();
+  final ApiService _apiService = Get.find<ApiService>();
 
-  // خيارات التشطيبات (تأتي من الباكند)
-  RxList<String> flooringOptions = <String>[].obs;
-  RxList<String> wallOptions = <String>[].obs;
-  RxList<String> ceilingOptions = <String>[].obs;
+  int? buildingTypeId;
+  String? specType;
+  List<Map<String, dynamic>> externalSpecifications = [];
+  List<Map<String, dynamic>>? existingSpecs;
 
-  var selectedFlooring = RxnString();
-  var selectedWall = RxnString();
-  var selectedCeiling = RxnString();
+  RxList<SpecificationCategory> categories = <SpecificationCategory>[].obs;
+  RxMap<int, Rx<ItemData?>> selectedDropdownValues = <int, Rx<ItemData?>>{}.obs;
+  RxBool isLoading = false.obs;
 
-  // الأنظمة الذكية (مفاتيحها وأيقوناتها وقيمها من الباكند)
-  RxMap<String, RxBool> smartSystems = <String, RxBool>{}.obs;
-  RxMap<String, IconData> smartSystemIcons = <String, IconData>{}.obs;
-
-  /// تهيئة البيانات عند تحميل الصفحة
   @override
   void onInit() {
     super.onInit();
-    fetchOptionsFromBackend();
+    if (Get.arguments != null) {
+      buildingTypeId = Get.arguments['buildingTypeId'];
+      specType = Get.arguments['type'];
+
+      if (Get.arguments['externalSpecs'] is List) {
+        externalSpecifications = List<Map<String, dynamic>>.from(Get.arguments['externalSpecs']);
+      }
+      if (Get.arguments['existingSpecs'] is List) {
+        existingSpecs = List<Map<String, dynamic>>.from(Get.arguments['existingSpecs']);
+        print('Received existingSpecs for pre-filling (Internal): $existingSpecs');
+      }
+      print('Received buildingTypeId: $buildingTypeId, type: $specType');
+      print('Received externalSpecs: $externalSpecifications');
+    }
+    fetchDataFromBackend();
   }
 
-  /// محاكاة جلب البيانات من الباكند (استبدلها بنظام API فعلي لاحقًا)
-  void fetchOptionsFromBackend() {
-    // خيارات التشطيب
-    flooringOptions.value = ['رخام', 'سيراميك', 'باركيه'];
-    wallOptions.value = ['دهان', 'ورق جدران', 'خشب'];
-    ceilingOptions.value = ['جبس', 'معلق', 'عادي'];
+  Future<void> fetchDataFromBackend() async {
+    isLoading.value = true;
+    try {
+      Map<String, dynamic> requestBody = {};
+      if (buildingTypeId != null) {
+        requestBody['building_type_id'] = buildingTypeId;
+      }
+      if (specType != null) {
+        requestBody['type'] = specType;
+      }
 
-    // أنظمة ذكية - بإمكانك جلبها من API حقيقي لاحقًا
-    final fetchedSystems = ['نظام أمني', 'نظام إضاءة ذكي', 'التحكم بدرجة الحرارة'];
-    final icons = [Icons.security, Icons.lightbulb, Icons.thermostat];
+      final responseData = await _apiService.post(
+        '/building-specifications',
+        requestBody,
+      );
 
-    for (int i = 0; i < fetchedSystems.length; i++) {
-      smartSystems[fetchedSystems[i]] = false.obs;
-      smartSystemIcons[fetchedSystems[i]] = icons[i];
+      print('Full Backend Response (Internal): $responseData');
+
+      if (responseData['success'] == true && responseData['data'] is List) {
+        List<dynamic> data = responseData['data'];
+
+        categories.clear();
+        selectedDropdownValues.clear();
+
+        for (var categoryJson in data) {
+          List<SpecificationItem> currentCategoryItems = [];
+          if (categoryJson['children'] is List) {
+            for (var itemJson in categoryJson['children']) {
+              int itemId = itemJson['id'] ?? 0;
+              String nameAr = itemJson['name_ar'] ?? '';
+              String inputType = itemJson['input_type'] ?? '';
+              double? price = double.tryParse(itemJson['price']?.toString() ?? '');
+              String? iconName = itemJson['icon'];
+              IconData itemIcon = _getIconForString(iconName, nameAr);
+
+              List<ItemData> itemOptions = [];
+
+              if (inputType == 'dropdown' && itemJson['options'] is List && itemJson['options'].isNotEmpty) {
+                for (var optionJson in itemJson['options']) {
+                  double? optionPrice = double.tryParse(optionJson['price']?.toString() ?? '');
+                  itemOptions.add(ItemData(
+                    optionJson['id'] ?? 0,
+                    optionJson['name_ar'] ?? '',
+                    _getIconForString(optionJson['icon'], optionJson['name_ar']),
+                    price: optionPrice,
+                  ));
+                }
+              } else if (inputType == 'dropdown') {
+                print('Warning: Dropdown "$nameAr" (ID: $itemId) has no options from backend. Will appear empty.');
+              }
+
+              SpecificationItem item = SpecificationItem(
+                id: itemId,
+                nameAr: nameAr,
+                inputType: inputType,
+                price: price,
+                itemIcon: itemIcon,
+                options: itemOptions,
+              );
+
+              currentCategoryItems.add(item);
+
+              if (existingSpecs != null) {
+                final existingSpec = existingSpecs!.firstWhereOrNull((s) => s['id'] == itemId);
+                if (existingSpec != null) {
+                  if (item.inputType == 'dropdown') {
+                    final selectedOptionId = existingSpec['value'];
+                    final preSelectedOption = item.options.firstWhereOrNull((opt) => opt.id == selectedOptionId);
+                    if (preSelectedOption != null) {
+                      selectedDropdownValues[itemId] = Rx<ItemData?>(preSelectedOption);
+                    }
+                  } else if (item.inputType == 'text') {
+                    item.getController().text = existingSpec['value']?.toString() ?? '';
+                  } else if (item.inputType == 'checkbox') {
+                    item.isChecked.value = existingSpec['value'] == true;
+                  }
+                }
+              }
+
+              if (inputType == 'dropdown' && !selectedDropdownValues.containsKey(itemId)) {
+                selectedDropdownValues[itemId] = Rx<ItemData?>(null);
+              }
+            }
+          }
+
+          categories.add(SpecificationCategory(
+            id: categoryJson['id'] ?? 0,
+            nameAr: categoryJson['name_ar'] ?? '',
+            type: categoryJson['type'] ?? '',
+            items: currentCategoryItems,
+          ));
+        }
+      } else {
+        print('Error: Invalid response format or success is false. Response: $responseData');
+        Get.snackbar(
+          'خطأ في البيانات',
+          'هيكل البيانات المستلم من الخادم غير متوقع.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      print('Error fetching data from backend (Internal): $e');
+      Get.snackbar(
+        'خطأ في جلب البيانات',
+        'فشل في جلب البيانات من الخادم. يرجى التأكد من اتصال الإنترنت وتسجيل الدخول.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
     }
   }
 
-  /// لتجهيز البيانات من أجل صفحة الملخص
-  Map<String, String> collectInternalSpecs() {
-    final specs = <String, String>{
-      'عدد غرف النوم': bedrooms.text,
-      'عدد دورات المياه': bathrooms.text,
-      'عدد الصالات': halls.text,
-      'عدد المطابخ': kitchens.text,
-      'نوع الأرضيات': selectedFlooring.value ?? '',
-      'نوع الجدران': selectedWall.value ?? '',
-      'نوع الأسقف': selectedCeiling.value ?? '',
-    };
+  IconData _getIconForString(String? iconName, [String? nameArFallback]) {
 
-    smartSystems.forEach((key, value) {
-      specs[key] = value.value ? 'نعم' : 'لا';
+    if (iconName != null && iconName.isNotEmpty) {
+      switch (iconName) {
+        case 'Icons.crop_square': return Icons.crop_square;
+        case 'Icons.format_paint': return Icons.format_paint;
+        case 'Icons.texture': return Icons.texture;
+        case 'Icons.circle': return Icons.circle;
+        case 'Icons.circle_outlined': return Icons.circle_outlined;
+        case 'Icons.blur_on': return Icons.blur_on;
+        case 'Icons.window': return Icons.window;
+        case 'Icons.grid_view': return Icons.grid_view;
+        case 'Icons.electrical_services': return Icons.electrical_services;
+        case 'Icons.bolt': return Icons.bolt;
+        case 'Icons.water': return Icons.water;
+        case 'Icons.waves': return Icons.waves;
+        case 'Icons.local_shipping': return Icons.local_shipping;
+        case 'Icons.park': return Icons.park;
+        case 'Icons.pool': return Icons.pool;
+        case 'Icons.security': return Icons.security;
+        case 'Icons.chair': return Icons.chair;
+        case 'Icons.door_front_door': return Icons.door_front_door;
+        case 'Icons.location_on': return Icons.location_on;
+        case 'Icons.local_parking': return Icons.local_parking;
+        case 'Icons.grass': return Icons.grass;
+        case 'Icons.fence': return Icons.fence;
+        case 'Icons.safety_check': return Icons.safety_check;
+        case 'Icons.wifi': return Icons.wifi;
+        case 'Icons.local_gas_station': return Icons.local_gas_station;
+        case 'Icons.roofing': return Icons.roofing;
+        case 'Icons.color_lens': return Icons.color_lens;
+        case 'Icons.kitchen': return Icons.kitchen;
+        case 'Icons.bathtub': return Icons.bathtub;
+        case 'Icons.architecture': return Icons.architecture;
+      }
+    }
+
+    if (nameArFallback != null && nameArFallback.isNotEmpty) {
+      if (nameArFallback.contains('مداخل')) return Icons.door_front_door;
+      if (nameArFallback.contains('موقع المدخل')) return Icons.location_on;
+      if (nameArFallback.contains('حديقة')) return Icons.grass;
+      if (nameArFallback.contains('مسبح')) return Icons.pool;
+      if (nameArFallback.contains('مجلس')) return Icons.chair;
+      if (nameArFallback.contains('سور')) return Icons.fence;
+      if (nameArFallback.contains('حارس')) return Icons.security;
+      if (nameArFallback.contains('كهرباء')) return Icons.electrical_services;
+      if (nameArFallback.contains('ماء')) return Icons.water;
+      if (nameArFallback.contains('صرف صحي')) return Icons.safety_check;
+      if (nameArFallback.contains('إنترنت')) return Icons.wifi;
+      if (nameArFallback.contains('غاز')) return Icons.local_gas_station;
+      if (nameArFallback.contains('تشطيب')) return Icons.format_paint;
+      if (nameArFallback.contains('واجهة')) return Icons.blur_on;
+      if (nameArFallback.contains('نوافذ')) return Icons.window;
+      if (nameArFallback.contains('سطح')) return Icons.roofing;
+      if (nameArFallback.contains('نوع السطح')) return Icons.roofing;
+      if (nameArFallback.contains('أنواع التشطيبات')) return Icons.format_paint;
+      if (nameArFallback.contains('ألوان الواجهة')) return Icons.color_lens;
+      if (nameArFallback.contains('أشكال النوافذ')) return Icons.window;
+      if (nameArFallback.contains('أشكال السطح')) return Icons.roofing;
+      if (nameArFallback.contains('حجر')) return Icons.architecture;
+      if (nameArFallback.contains('رخام')) return Icons.texture;
+      if (nameArFallback.contains('دهان')) return Icons.format_paint;
+      if (nameArFallback.contains('غرف النوم')) return Icons.bed;
+      if (nameArFallback.contains('الحمامات')) return Icons.bathtub;
+      if (nameArFallback.contains('المطابخ')) return Icons.kitchen;
+      if (nameArFallback.contains('المعيشة')) return Icons.room_outlined;
+      if (nameArFallback.contains('الأرضيات')) return Icons.dashboard;
+      if (nameArFallback.contains('الجدران')) return Icons.texture;
+      if (nameArFallback.contains('الأسقف')) return Icons.roofing;
+      if (nameArFallback.contains('الأبواب')) return Icons.door_front_door;
+      if (nameArFallback.contains('تكييف')) return Icons.air;
+      if (nameArFallback.contains('إنارة')) return Icons.lightbulb;
+      if (nameArFallback.contains('تدفئة')) return Icons.thermostat;
+    }
+    return Icons.help_outline;
+  }
+
+
+  List<Map<String, dynamic>> collectInternalSpecifications() {
+    final List<Map<String, dynamic>> specificationsList = [];
+
+    for (var category in categories) {
+      for (var item in category.items) {
+        if (item.inputType == 'dropdown') {
+          final selectedOption = selectedDropdownValues[item.id]?.value;
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": selectedOption?.id,
+            "price": selectedOption?.price,
+            "type": "internal",
+          });
+        } else if (item.inputType == 'text') {
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": item.getController().text,
+            "price": item.price,
+            "type": "internal",
+          });
+        } else if (item.inputType == 'checkbox') {
+          specificationsList.add({
+            "id": item.id,
+            "name_ar": item.nameAr,
+            "inputType": item.inputType,
+            "value": item.isChecked.value,
+            "price": item.price,
+            "type": "internal",
+          });
+        }
+      }
+    }
+    return specificationsList;
+  }
+
+
+
+  void navigateToPricingPage() {
+
+    final List<Map<String, dynamic>> internalSpecsData = collectInternalSpecifications();
+
+    final List<Map<String, dynamic>> combinedSpecs = [];
+
+    if (existingSpecs != null && existingSpecs!.isNotEmpty) {
+
+      for (var spec in existingSpecs!) {
+        if (spec['type'] == 'external') {
+          combinedSpecs.add(spec);
+        }
+      }
+    } else {
+
+      combinedSpecs.addAll(externalSpecifications);
+    }
+    combinedSpecs.addAll(internalSpecsData);
+    print('DEBUG: Data being sent from InternalSpecsController to PriceScreen:');
+    print('  buildingTypeId: $buildingTypeId');
+    print('  combinedSpecifications count: ${combinedSpecs.length}');
+    print('  combinedSpecifications (أول 5 عناصر للاختصار): ${combinedSpecs.take(5).toList()}');
+
+    Get.put(PricingController(
+      buildingTypeId: buildingTypeId,
+      allSpecifications: combinedSpecs,
+    ));
+    Get.to(() => PriceScreen(), arguments: {
+      'buildingTypeId': buildingTypeId,
+      'combinedSpecifications': combinedSpecs,
     });
-
-    return specs;
   }
 
   @override
   void onClose() {
-    bedrooms.dispose();
-    bathrooms.dispose();
-    halls.dispose();
-    kitchens.dispose();
+    for (var category in categories) {
+      for (var item in category.items) {
+        if (item.inputType == 'text') {
+          item.disposeController();
+        }
+      }
+    }
     super.onClose();
   }
 }
