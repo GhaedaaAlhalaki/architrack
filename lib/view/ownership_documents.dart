@@ -1,20 +1,23 @@
-import 'package:architrack/controller/ownership_documents_controller.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controller/ownership_documents_controller.dart';
 import 'contract_sign_view.dart';
-
 
 class OwnershipDocumentsView extends StatelessWidget {
   final controller = Get.put(OwnershipDocumentsController());
+  final String projectName;
+ OwnershipDocumentsView({Key? key, required this.projectName}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFFFFC107),
+        // يمكنك استخدام projectName هنا في الـ AppBar إذا أردت
         title: Text(
-          '               إرسال ثبوتيات الملكية',
+          'إرسال ثبوتيات ملكية مشروع: ${projectName}',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
       ),
@@ -51,7 +54,7 @@ class OwnershipDocumentsView extends StatelessWidget {
               onPressed:() {
                 controller.sendDocuments;
                 Get.to(()=>ContractSignView());},
-                child: Text("إرسال المستندات"),
+              child: Text("إرسال المستندات"),
 
             ),
           ],
