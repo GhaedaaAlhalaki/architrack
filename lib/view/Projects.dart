@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controller/ProjectsController.dart';
+import 'Details_show.dart';
 import 'ownership_documents.dart';
 
 
@@ -223,13 +224,10 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
 
     return InkWell(
       onTap: () {
-        if (project.status == 'pending') {
-
-          Get.to(() => OwnershipDocumentsView(projectName: project.name));
-        } else if (project.status == 'in_progress') {
-
-          Get.to(() => ProjectTimelinePage(projectName: project.name));
-        }
+        Get.to(() => DetailsScreen(
+          projectStatus: project.status,
+          projectId: project.id, // Pass the project ID
+        ));
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
