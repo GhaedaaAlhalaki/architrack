@@ -7,8 +7,8 @@ import 'package:architrack/view/sendmodification.dart';
 import 'package:architrack/widget/buttom.dart';
 
 class ProjectTimelinePage extends StatelessWidget {
-  final String projectName;
-  const ProjectTimelinePage({Key? key, required this.projectName}) : super(key: key);
+  final int projectId;
+  const ProjectTimelinePage({Key? key, required this.projectId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

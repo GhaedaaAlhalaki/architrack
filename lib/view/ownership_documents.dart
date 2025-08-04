@@ -7,17 +7,17 @@ import 'contract_sign_view.dart';
 
 class OwnershipDocumentsView extends StatelessWidget {
   final controller = Get.put(OwnershipDocumentsController());
-  final String projectName;
- OwnershipDocumentsView({Key? key, required this.projectName}) : super(key: key);
+  final int projectId;
+  OwnershipDocumentsView({Key? key, required this.projectId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFFFFC107),
-        // يمكنك استخدام projectName هنا في الـ AppBar إذا أردت
+
         title: Text(
-          'إرسال ثبوتيات ملكية مشروع: ${projectName}',
+          'إرسال ثبوتيات ملكية مشروع: ${projectId}',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
       ),
