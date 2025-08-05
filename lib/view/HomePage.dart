@@ -9,7 +9,9 @@ import '../controller/HomeController.dart';
 import 'AfterSales.dart';
 import 'Consultation.dart';
 import 'FurnitureCompany.dart';
+import 'ModelDetails.dart';
 import 'Payments.dart';
+import 'SettingsPage.dart';
 
 class TextFieldWidget extends StatelessWidget {
   final String text;
@@ -56,7 +58,7 @@ class HomePage extends StatelessWidget {
     final themeAmber = Colors.amber[600]!;
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.grey[100],
       body: Obx(() {
         if (controller.pageIndex.value == 0) {
           return SingleChildScrollView(
@@ -113,17 +115,30 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TextFieldWidget(
-                    text: 'ابحث عن مشروع',
-                    icon: IconButton(
-                      icon: Icon(Icons.search, color: themeAmber),
-                      onPressed: () {},
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'ابحث ...',
+                      prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide:  BorderSide(color: Colors.yellow.shade600, width: 2.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: Colors.yellow.shade600, width: 2.0),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: Colors.yellow.shade600, width: 2.0),
+                      ),
                     ),
-                    onChanged: (value) => controller.searchQuery.value = value,
                   ),
                 ),
-                const SizedBox(height: 20),
+
 
 
                 SizedBox(
@@ -212,83 +227,106 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.shade200.withOpacity(0.5),
+                          blurRadius: 5,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    'نماذج جاهزة',
-                    style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.amber.shade800),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.auto_stories,
+                        size: 30,
+                        color: Colors.amber.shade600,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'نماذج جاهزة',
+                        style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber.shade600),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 15),
 
                 SizedBox(
-                  height: 290,
+                  height: 250,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     itemCount: controller.sampleModels.length,
                     itemBuilder: (context, index) {
                       final model = controller.sampleModels[index];
-                      return Container(
-                        width: 180,
-                        margin: EdgeInsets.only(
-                            right: index == controller.sampleModels.length - 1
-                                ? 0
-                                : 16),
-                        child: Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 6,
-                          shadowColor: Colors.amber.withOpacity(0.3),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                      return GestureDetector(
+                        onTap: () {
+                         Get.to(()=>ModelDetailsView());
+                        },
+                        child: Container(
+                          width: 200,
+                          margin: EdgeInsets.only(
+                              right: index == controller.sampleModels.length - 1 ? 0 : 16),
+                          child: Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            elevation: 8,
+                            shadowColor: Colors.amber.shade200,
+                            clipBehavior: Clip.antiAlias,
+                            child: Stack(
                               children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
+                                Positioned.fill(
                                   child: Image.network(
                                     model['image']!,
-                                    width: double.infinity,
-                                    height: 140,
                                     fit: BoxFit.cover,
                                   ),
                                 ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  model['title']!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                const Spacer(),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                              content: Text(
-                                                  'تم طلب التصميم: ${model['title']}')));
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber.shade600,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
+                                Positioned(
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.amber.shade600,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.amber.withOpacity(0.2),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, -3),
+                                        ),
+                                      ],
                                     ),
-                                    child: const Text('طلب'),
+                                    child: Text(
+                                      model['title']!,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                                   ),
-                                )
+                                ),
                               ],
                             ),
                           ),
@@ -298,7 +336,24 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.shade300.withOpacity(0.5),
+                          blurRadius: 5,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
 
 
                 Padding(
@@ -307,53 +362,129 @@ class HomePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 30),
-                      Text(
-                        'ابدأ رحلتك معنا',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.amber.shade800,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          Icon(
+                            Icons.explore,
+                            size: 30,
+                            color: Colors.amber.shade600,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'ابدأ رحلتك معنا',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.amber.shade600,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
+                            child: InkWell(
+                              onTap: () {
                                 Get.to(ConsultationPage());
                               },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.grey[300],
-                                foregroundColor: Colors.black87,
-                                padding:
-                                const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.2),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ShaderMask(
+                                        shaderCallback: (Rect bounds) {
+                                          return LinearGradient(
+                                            colors: [Colors.amber.shade700!, Colors.amber.shade400!],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ).createShader(bounds);
+                                        },
+                                        child: Icon(
+                                          Icons.chat_bubble_outline,
+                                          size: 60,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'طلب استشارة',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.amber.shade600,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: const Text('طلب استشارة'),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
-
+                            child: InkWell(
+                              onTap: () {
                                 Get.to(BuildingTypeSelectionPage());
-
                               },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber.shade600,
-                                padding:
-                                const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.2),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ShaderMask(
+                                        shaderCallback: (Rect bounds) {
+                                          return LinearGradient(
+                                            colors: [Colors.amber.shade700!, Colors.amber.shade400!],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ).createShader(bounds);
+                                        },
+                                        child: Icon(
+                                          Icons.home_work_outlined,
+                                          size: 60,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'تقديم طلب بناء',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.amber.shade600,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: const Text('تقديم طلب بناء'),
                             ),
                           ),
                         ],
@@ -362,106 +493,110 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Obx(() => ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.shade300.withOpacity(0.5),
+                          blurRadius: 5,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Obx(() => ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: Colors.amber.shade600, size: 28),
+                    const SizedBox(width: 10),
+                    Text(
                       'تحذيرات الزبائن السابقين',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.amber.shade800,
+                        color: Colors.amber.shade600,
                       ),
                     ),
-                    children: [
-                      ...controller.customerWarnings.map((warning) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Card(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            elevation: 4,
-                            color: Colors.amber.shade50,
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.amber.shade100,
-                                      borderRadius: BorderRadius.circular(30),
-                                    ),
-                                    width: 80,
-                                    height: 80,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(30),
-                                      child: Image.network(
-                                        warning['image']!,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
+                  ],
+                ),
+                children: [
+                  ...controller.customerWarnings.map((warning) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            backgroundImage: NetworkImage(warning['image']!),
+                            radius: 28,
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  warning['name']!,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87,
                                   ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          warning['name']!,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          warning['warning']!,
-                                          style: const TextStyle(fontSize: 16),
-                                        ),
-                                      ],
-                                    ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  warning['warning']!,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.grey.shade700,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        );
-                      }).toList(),
-
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Center(
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.add, color: Colors.amber),
-                            label: const Text(
-                              'إضافة تحذير جديد',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amber,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: Colors.amber.shade700, width: 2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                              backgroundColor: Colors.amber.shade50,
-                              shadowColor: Colors.amber.shade300,
-                              elevation: 4,
-                            ),
-                            onPressed: () {
-                              _showAddWarningDialog(Get.context!);
-                            },
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Center(
+                      child: TextButton.icon(
+                        icon: Icon(Icons.add, color: Colors.amber.shade600),
+                        label: Text(
+                          'إضافة تحذير جديد',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber.shade600,
                           ),
                         ),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        onPressed: () {
+                          _showAddWarningDialog(Get.context!);
+                        },
                       ),
-                    ],
-                  )),
-                ),
+                    ),
+                  ),
+                ],
+              )),
+            ),
               ],
             ),
           );
@@ -473,7 +608,7 @@ class HomePage extends StatelessWidget {
           return PaymentsScreen();
         }
         else if (controller.pageIndex.value == 3) {
-          return FurnitureCompaniesPage();
+          return SettingsPage();
         }
         else {
           return Center(

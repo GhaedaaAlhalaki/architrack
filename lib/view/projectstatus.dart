@@ -7,7 +7,8 @@ import 'package:architrack/view/sendmodification.dart';
 import 'package:architrack/widget/buttom.dart';
 
 class ProjectTimelinePage extends StatelessWidget {
-  const ProjectTimelinePage({Key? key}) : super(key: key);
+  final int projectId;
+  const ProjectTimelinePage({Key? key, required this.projectId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +140,7 @@ class ProjectTimelinePage extends StatelessWidget {
                                             textCancel: "لاحقًا",
                                             confirmTextColor: Colors.white,
                                             onConfirm: () {
-                                              Get.back(); 
+                                              Get.back();
                                               Get.to(() =>
                                                   FurnitureCompaniesPage());
                                             },
