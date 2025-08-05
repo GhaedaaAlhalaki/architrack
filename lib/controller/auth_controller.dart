@@ -2,12 +2,13 @@ import 'package:architrack/view/HomePage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../services/api_service.dart';
-
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'dart:convert';
 
 class AuthController extends GetxController with GetSingleTickerProviderStateMixin {
   final ApiService apiService;
+
   AuthController(this.apiService);
 
   late TabController tabController;
@@ -28,6 +29,17 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
     tabController.addListener(() {
       selectedTabIndex.value = tabController.index;
     });
+
+    // استماع لتحديث FCM token
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+      print('FCM Token refreshed: $newToken');
+      final prefs = await SharedPreferences.getInstance();
+      final savedToken = prefs.getString('auth_token');
+      if (savedToken != null) {
+        await sendDeviceInfo(savedToken, newToken);
+      }
+    });
+
     super.onInit();
   }
 
@@ -44,6 +56,29 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
   bool _validatePassword(String password) {
     final regex = RegExp(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$');
     return regex.hasMatch(password);
+  }
+
+  Future<void> sendDeviceInfo(String userToken, [String? customFcmToken]) async {
+    try {
+      final fcmToken = customFcmToken ?? await FirebaseMessaging.instance.getToken();
+
+      if (fcmToken == null) {
+        print('FCM token is null');
+        return;
+      }
+
+      final response = await apiService.post(
+        '/save-device-info',
+        {
+          'fcm_token': fcmToken,
+        },
+        authRequired: true,
+      );
+
+      print('FCM token sent successfully: $response');
+    } catch (e) {
+      print('Error sending FCM token: $e');
+    }
   }
 
   Future<void> registerUser() async {
@@ -81,23 +116,21 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
         authRequired: false,
       );
 
-      print('🔁 Registration Response: $response');
-
       if (response.containsKey('data') && response['data'].containsKey('token')) {
         final token = response['data']['token'];
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', token); 
+        await prefs.setString('auth_token', token);
         apiService.setToken(token);
 
+        await sendDeviceInfo(token);
+
         Get.snackbar('Success', 'Registered successfully');
-        // Get.offAll(() => BuildingTypeSelectionPage());
       } else {
         Get.snackbar('Error', 'Registration failed');
       }
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong: $e');
-      print('❌ Registration Error: $e');
     } finally {
       isLoading.value = false;
     }
@@ -124,14 +157,14 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
         authRequired: false,
       );
 
-      print('🔁 Login Response: $response');
-
       if (response.containsKey('data') && response['data'].containsKey('token')) {
         final token = response['data']['token'];
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', token); 
+        await prefs.setString('auth_token', token);
         apiService.setToken(token);
+
+        await sendDeviceInfo(token);
 
         Get.snackbar('Success', 'Login successful');
         Get.offAll(() => HomePage());
@@ -140,7 +173,6 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
       }
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong: $e');
-      print('❌ Login Error: $e');
     } finally {
       isLoading.value = false;
     }
