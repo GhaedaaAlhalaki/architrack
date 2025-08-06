@@ -335,34 +335,32 @@ class InternalSpecsController extends GetxController {
   }
 
 
-
   void navigateToPricingPage() {
-
     final List<Map<String, dynamic>> internalSpecsData = collectInternalSpecifications();
 
     final List<Map<String, dynamic>> combinedSpecs = [];
-
     if (existingSpecs != null && existingSpecs!.isNotEmpty) {
-
       for (var spec in existingSpecs!) {
         if (spec['type'] == 'external') {
           combinedSpecs.add(spec);
         }
       }
     } else {
-
       combinedSpecs.addAll(externalSpecifications);
     }
     combinedSpecs.addAll(internalSpecsData);
+
     print('DEBUG: Data being sent from InternalSpecsController to PriceScreen:');
     print('  buildingTypeId: $buildingTypeId');
     print('  combinedSpecifications count: ${combinedSpecs.length}');
     print('  combinedSpecifications (أول 5 عناصر للاختصار): ${combinedSpecs.take(5).toList()}');
 
+
     Get.put(PricingController(
       buildingTypeId: buildingTypeId,
-      allSpecifications: combinedSpecs,
+      specifications: combinedSpecs,
     ));
+
     Get.to(() => PriceScreen(), arguments: {
       'buildingTypeId': buildingTypeId,
       'combinedSpecifications': combinedSpecs,

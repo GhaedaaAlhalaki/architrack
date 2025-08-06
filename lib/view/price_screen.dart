@@ -1,11 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controller/controller_Pricedatelisbuild.dart';
-import '../view/external_details.dart';
-import '../view/internal_details.dart';
-import 'ownership_documents.dart';
 
 
 class PriceScreen extends StatelessWidget {
@@ -125,7 +121,7 @@ class PriceScreen extends StatelessWidget {
                   );
                 },
               ),
-              onPressed: () {
+             onPressed: () {
                 Get.back();
               },
             );
@@ -144,20 +140,14 @@ class PriceScreen extends StatelessWidget {
           child: Column(
             children: [
 
+
               _buildSpecsCard('المواصفات الخارجية', externalSpecsForDisplay, () {
-                Get.to(() => ExternalSpecsPage(), arguments: {
-                  'buildingTypeId': controller.buildingTypeId,
-                  'type': 'external',
-                  'existingSpecs': controller.allSpecifications,
-                });
+                Get.back();
               }),
 
+
               _buildSpecsCard('المواصفات الداخلية', internalSpecsForDisplay, () {
-                Get.to(() => InternalSpecsPage(), arguments: {
-                  'buildingTypeId': controller.buildingTypeId,
-                  'type': 'internal',
-                  'existingSpecs': controller.allSpecifications,
-                });
+                Get.back();
               }),
 
               const SizedBox(height: 30),
@@ -194,7 +184,9 @@ class PriceScreen extends StatelessWidget {
                   onPressed: () {
                     print('Confirm Order button pressed! Attempting to call submitAllSpecificationsToBackend()...');
                     controller.submitAllSpecificationsToBackend();
-                    Get.to(() => OwnershipDocumentsView());
+
+
+
                   },
                   child: const Center(
                     child: Text(

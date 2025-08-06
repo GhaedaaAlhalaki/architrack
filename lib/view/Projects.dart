@@ -2,96 +2,217 @@ import 'package:architrack/view/projectstatus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-
 import '../controller/ProjectsController.dart';
+import 'Details_show.dart';
+import 'ownership_documents.dart';
 
 
-class ProjectsPage extends StatelessWidget {
+class ProjectsPage extends StatefulWidget {
+  @override
+  _ProjectsPageState createState() => _ProjectsPageState();
+}
+
+class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMixin {
   final ProjectsController controller = Get.put(ProjectsController());
+
+  List<AnimationController> _controllers = [];
+  List<Animation<Offset>> _slideAnimations = [];
+  List<Animation<double>> _fadeAnimations = [];
+
+  @override
+  void initState() {
+    super.initState();
+    ever(controller.projects, (_) {
+      _initAnimations();
+    });
+
+    if (controller.filteredProjects.isNotEmpty) {
+      _initAnimations();
+    }
+  }
+
+  void _initAnimations() {
+    _disposeAnimations();
+
+    _controllers = [];
+    _slideAnimations = [];
+    _fadeAnimations = [];
+    final projects = controller.filteredProjects;
+    for (int i = 0; i < projects.length; i++) {
+      final animationController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 500),
+      );
+      final slideAnimation = Tween<Offset>(
+        begin: const Offset(0, 1.0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(
+        parent: animationController,
+        curve: Interval(i * 0.1, 1.0, curve: Curves.easeOut),
+      ));
+      final fadeAnimation = Tween<double>(
+        begin: 0.0,
+        end: 1.0,
+      ).animate(CurvedAnimation(
+        parent: animationController,
+        curve: Interval(i * 0.1, 1.0, curve: Curves.easeIn),
+      ));
+      _controllers.add(animationController);
+      _slideAnimations.add(slideAnimation);
+      _fadeAnimations.add(fadeAnimation);
+
+      Future.delayed(Duration(milliseconds: 50 * i), () {
+        if (mounted) {
+          animationController.forward();
+        }
+      });
+    }
+  }
+
+  void _disposeAnimations() {
+    for (var animationController in _controllers) {
+      animationController.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeAnimations();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildCustomAppBar(),
-      body: Column(
-        children: [
-          _buildFilterAndSearch(),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Obx(() {
-              final filtered = controller.filteredProjects;
-              if (filtered.isEmpty) {
-                return const Center(child: Text('لا توجد مشاريع مطابقة.'));
-              }
-
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: filtered.length,
-                itemBuilder: (context, index) {
-                  return _buildProjectCard(filtered[index]);
-                },
-              );
-            }),
+      backgroundColor: Colors.grey.shade100,
+      body: CustomScrollView(
+        slivers: [
+          _buildCustomSliverAppBar(),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Column(
+                children: [
+                  TextField(
+                    onChanged: controller.updateSearch,
+                    decoration: InputDecoration(
+                      hintText: 'ابحث عن مشروعك...',
+                      prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide(color: Colors.yellow.shade700, width: 2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildFilterChips(),
+                ],
+              ),
+            ),
           ),
+          Obx(() {
+            final filtered = controller.filteredProjects;
+            if (filtered.isEmpty) {
+              return const SliverFillRemaining(
+                child: Center(child: Text('لا توجد مشاريع مطابقة.', style: TextStyle(fontSize: 18))),
+              );
+            }
+            if (_controllers.length != filtered.length) {
+              _initAnimations();
+              return SliverToBoxAdapter(child: Container());
+            }
+
+            return SliverList(
+              delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                  return AnimatedBuilder(
+                    animation: _controllers[index],
+                    builder: (context, child) {
+                      return SlideTransition(
+                        position: _slideAnimations[index],
+                        child: FadeTransition(
+                          opacity: _fadeAnimations[index],
+                          child: _buildProjectCard(filtered[index]),
+                        ),
+                      );
+                    },
+                  );
+                },
+                childCount: filtered.length,
+              ),
+            );
+          }),
         ],
       ),
     );
   }
 
-  PreferredSizeWidget _buildCustomAppBar() {
-    return AppBar(
-      title: const Text('مشاريعي'),
-      centerTitle: true,
+  Widget _buildCustomSliverAppBar() {
+    return SliverAppBar(
+      pinned: true,
+      expandedHeight: 60,
+      collapsedHeight: kToolbarHeight,
       backgroundColor: Colors.amber[600],
-      foregroundColor: Colors.white,
-      elevation: 0,
+      title: const Text(
+        'مشاريعي',
+        style: TextStyle(color: Colors.white),
+      ),
+      centerTitle: true,
     );
   }
 
-  Widget _buildFilterAndSearch() {
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Obx(() => DropdownButtonFormField<String>(
-                  value: controller.filter.value,
-                  items: const [
-                    DropdownMenuItem(value: 'الكل', child: Text('الكل')),
-                    DropdownMenuItem(value: 'منتهية', child: Text('منتهية')),
-                    DropdownMenuItem(value: 'غير منتهية', child: Text('غير منتهية')),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) controller.updateFilter(val);
-                  },
-                  decoration: InputDecoration(
-                    labelText: 'فلترة',
-                    filled: true,
-                    fillColor: Colors.amber.shade50,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                )),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 3,
-            child: TextField(
-              onChanged: controller.updateSearch,
-              decoration: InputDecoration(
-                hintText: '🔍 ابحث عن مشروع...',
-                filled: true,
-                fillColor: Colors.amber.shade50,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+  Widget _buildFilterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Obx(() {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            _buildFilterChip('الكل'),
+            _buildFilterChip('منتهية'),
+            _buildFilterChip('غير منتهية'),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildFilterChip(String label) {
+    final bool isSelected = controller.filter.value == label;
+    return GestureDetector(
+      onTap: () => controller.updateFilter(label),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.amber.shade600 : Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: isSelected
+              ? [
+            BoxShadow(
+              color: Colors.amber.shade400.withOpacity(0.5),
+              blurRadius: 5,
+              offset: const Offset(0, 3),
             ),
+          ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : Colors.black87,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            fontSize: 16,
           ),
-        ],
+        ),
       ),
     );
   }
@@ -99,14 +220,18 @@ class ProjectsPage extends StatelessWidget {
   Widget _buildProjectCard(Project project) {
     final gradientStart = Colors.amber.shade100;
     final gradientEnd = Colors.amber.shade400;
+    final isFinished = project.status == 'completed';
 
     return InkWell(
       onTap: () {
-        Get.to(() => ProjectTimelinePage());
+        Get.to(() => DetailsScreen(
+          projectStatus: project.status,
+          projectId: project.id, // Pass the project ID
+        ));
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
@@ -127,6 +252,7 @@ class ProjectsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
@@ -136,54 +262,90 @@ class ProjectsPage extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: Colors.brown,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 10),
                 Icon(
-                  project.isFinished ? Icons.check_circle : Icons.hourglass_bottom,
-                  color: project.isFinished ? Colors.green.shade300 : Colors.amber.shade600,
+                  isFinished ? Icons.check_circle : Icons.hourglass_bottom,
+                  color: isFinished ? Colors.green.shade600 : Colors.amber.shade600,
                   size: 28,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              project.description,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.brown,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: project.progress / 100,
-                minHeight: 10,
-                backgroundColor: Colors.amber.shade100,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  project.isFinished ? Colors.green.shade700 : Colors.amber.shade600,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
+            const Divider(height: 20, color: Colors.brown),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'بداية: ${DateFormat('dd MMM yyyy').format(project.startDate)}',
-                  style: const TextStyle(color: Colors.brown, fontWeight: FontWeight.w500),
+                _buildInfoColumn('الحالة', project.statusLabel),
+                _buildInfoColumn('عدد المواصفات', project.specificationsCount.toString()),
+                _buildInfoColumn('السعر الإجمالي', '${project.totalPrice.toString()}'),
+              ],
+            ),
+            const Divider(height: 20, color: Colors.brown),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildDateText(
+                  'تاريخ التقديم:',
+                  project.appliedAt,
                 ),
-                Text(
-                  project.endDate != null
-                      ? 'انتهاء: ${DateFormat('dd MMM yyyy').format(project.endDate!)}'
-                      : 'انتهاء متوقع',
-                  style: const TextStyle(color: Colors.brown, fontWeight: FontWeight.w500),
+                _buildDateText(
+                  project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
+                  project.endAt,
                 ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildInfoColumn(String title, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.brown,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDateText(String title, String? dateString) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
+          ),
+        ),
+        if (dateString != null)
+          Text(
+            DateFormat('dd MMM yyyy').format(DateTime.parse(dateString)),
+            style: const TextStyle(color: Colors.brown, fontWeight: FontWeight.w500, fontSize: 14),
+          ),
+      ],
     );
   }
 }

@@ -5,15 +5,24 @@ import 'package:architrack/services/local_notification_service.dart';
 import 'package:architrack/services/push_notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+
 import 'package:architrack/controller/auth_controller.dart';
 import 'package:architrack/controller/build_typecontroller.dart';
 import 'package:architrack/controller/controller_auth.dart';
+import 'package:architrack/controller/settings_controller.dart';
+import 'package:architrack/controller/controller_Pricedatelisbuild.dart';
 import 'package:architrack/services/api_service.dart';
 import 'package:architrack/view/HomePage.dart';
 import 'package:architrack/view/auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:architrack/view/translations.dart';
+
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -30,6 +39,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   LocalNotificationService.showBasicNotification(message);
 }
 
+
+final SettingsController settingsController = Get.put(SettingsController());
+
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -43,7 +56,7 @@ void main() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // إشعارات FCM و Local Notification
+
   await Future.wait([
     PushNotificationsService.init(),
     LocalNotificationService.init(),
@@ -55,15 +68,23 @@ void main() async {
   Get.put(AuthController(apiService));
   Get.put(AuthController2(apiService));
 
+
   runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: AuthView(),
-    );
+
+    return Obx(() => GetMaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.light(),
+          darkTheme: ThemeData.dark(),
+          themeMode: settingsController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
+          locale: settingsController.locale.value,
+          translations: AppTranslations(),
+          home: AuthView(),
+        ));
+
   }
 }
