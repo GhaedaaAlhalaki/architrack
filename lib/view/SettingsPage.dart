@@ -31,7 +31,7 @@ class SettingsPage extends StatelessWidget {
             ),
             secondary: Icon(
               controller.isDarkMode.value ? Icons.dark_mode : Icons.light_mode,
-              color: controller.isDarkMode.value ? Colors.yellow : Colors.blue,
+              color: controller.isDarkMode.value ? Colors.blueGrey : Colors.yellow,
             ),
             value: controller.isDarkMode.value,
             onChanged: (val) => controller.toggleTheme(),
@@ -75,7 +75,7 @@ class SettingsPage extends StatelessWidget {
             icon: const Icon(Icons.logout),
             label:  Text('logout'.tr),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[400],
+              backgroundColor:  Colors.amber[600],
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
