@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controller/ProjectsController.dart';
 import 'Details_show.dart';
-import 'ownership_documents.dart';
+
 
 
 class ProjectsPage extends StatefulWidget {

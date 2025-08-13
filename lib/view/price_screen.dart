@@ -1,3 +1,4 @@
+import 'package:architrack/view/Projects.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -184,6 +185,7 @@ class PriceScreen extends StatelessWidget {
                   onPressed: () {
                     print('Confirm Order button pressed! Attempting to call submitAllSpecificationsToBackend()...');
                     controller.submitAllSpecificationsToBackend();
+                    Get.to(()=>ProjectsPage());
 
 
 

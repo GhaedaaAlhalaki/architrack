@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,50 +13,64 @@ class OwnershipDocumentsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Color(0xFFFFC107),
-
+        backgroundColor: const Color(0xFFFFC107),
         title: Text(
-          'إرسال ثبوتيات ملكية مشروع: ${projectId}',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          'إرسال ثبوتيات ملكية مشروع: $projectId',
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 50),
-        child: Column(
-          children: [
-            Text(
-              ": يرجى رفع المستندات التالية لإثبات ملكية العقار",
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 18,
+        padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                "يرجى رفع المستندات التالية لإثبات ملكية العقار:",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 18,
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            SizedBox(height: 16),
-            ...controller.documents.entries.map((entry) {
-              return Obx(() {
-                final filePath = entry.value.value;
-                return ListTile(
-                  title: Text(entry.key),
-                  subtitle: Text(
-                    filePath != null ? filePath.split('/').last : 'لم يتم الإرفاق',
-                    style: TextStyle(color: filePath != null ? Colors.green : Colors.red),
+              const SizedBox(height: 16),
+              ...controller.documents.entries.map((entry) {
+                return Obx(() {
+                  final filePath = entry.value.value;
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: ListTile(
+                      title: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text(
+                        filePath != null ? filePath.split('/').last : 'لم يتم الإرفاق',
+                        style: TextStyle(color: filePath != null ? Colors.green : Colors.red),
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.attach_file, color: Colors.blue),
+                        onPressed: () => controller.pickDocument(entry.key),
+                      ),
+                    ),
+                  );
+                });
+              }).toList(),
+              const SizedBox(height: 26),
+              ElevatedButton(
+                onPressed: () async {
+                  await controller.sendDocuments(projectId);
+                  Get.to(() => ContractSignView());
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFC107),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  trailing: IconButton(
-                    icon: Icon(Icons.attach_file),
-                    onPressed: () => controller.pickDocument(entry.key),
-                  ),
-                );
-              });
-            }).toList(),
-            SizedBox(height: 26),
-            ElevatedButton(
-              onPressed:() {
-                controller.sendDocuments;
-                Get.to(()=>ContractSignView());},
-              child: Text("إرسال المستندات"),
-
-            ),
-          ],
+                ),
+                child: const Text("إرسال المستندات"),
+              ),
+            ],
+          ),
         ),
       ),
     );
