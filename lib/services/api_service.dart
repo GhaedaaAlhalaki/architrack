@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 class ApiService {
-  final String baseUrl = 'http://10.171.232.174:8000/api';
+  final String baseUrl = 'http://10.89.86.1:8000/api';
+
   String? _token;
 
   Future<void> _loadTokenFromPrefs() async {

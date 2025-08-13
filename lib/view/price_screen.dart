@@ -122,7 +122,7 @@ class PriceScreen extends StatelessWidget {
                   );
                 },
               ),
-             onPressed: () {
+              onPressed: () {
                 Get.back();
               },
             );

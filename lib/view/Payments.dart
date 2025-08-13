@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controller/Payments_Controller.dart';
 
 class PaymentsScreen extends StatelessWidget {
+  PaymentsScreen({super.key});
   final PaymentsController controller = Get.put(PaymentsController());
 
   final Color? primaryYellow =  Colors.amber[600];

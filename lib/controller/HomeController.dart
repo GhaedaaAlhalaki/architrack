@@ -6,10 +6,8 @@ import 'package:get/get.dart';
 class HomeController extends GetxController {
   
   var pageIndex = 0.obs;
+  final pageController = PageController(viewportFraction: 0.8); // 👈 يعطي انكماش للصفحات الجانبية
 
-
-
-  final pageController = PageController();
   var currentPage = 0.obs;
 
   
@@ -45,6 +43,10 @@ class HomeController extends GetxController {
     {
       'title': 'تصميم داخلي فاخر',
       'image': 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      'title': 'فيلا طابقين',
+      'image': 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=400&q=80',
     },
   ];
 

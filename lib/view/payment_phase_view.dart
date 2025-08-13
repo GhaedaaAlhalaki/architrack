@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 
 class PaymentPhaseView extends StatelessWidget {
+
   final controller = Get.put(PaymentController());
 
   @override

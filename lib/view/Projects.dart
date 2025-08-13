@@ -8,6 +8,7 @@ import 'Details_show.dart';
 
 
 class ProjectsPage extends StatefulWidget {
+  const ProjectsPage({super.key});
   @override
   _ProjectsPageState createState() => _ProjectsPageState();
 }

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controller/settings_controller.dart';
 
 class SettingsPage extends StatelessWidget {
+  SettingsPage({super.key});
   final SettingsController controller = Get.find<SettingsController>();
 
   @override

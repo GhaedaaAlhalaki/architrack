@@ -79,8 +79,38 @@ class MyApp extends StatelessWidget {
     return Obx(() => GetMaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData.light(),
-          darkTheme: ThemeData.dark(),
-          themeMode: settingsController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Colors.grey[900],
+        primaryColor: Colors.grey[800],
+        cardColor: Colors.grey[850],
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.grey[850],
+          iconTheme: const IconThemeData(color: Colors.white),
+          titleTextStyle: const TextStyle(color: Colors.white, fontSize: 20),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+        textTheme: const TextTheme(
+          bodyLarge: TextStyle(color: Colors.white),
+          bodyMedium: TextStyle(color: Colors.white70),
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: MaterialStatePropertyAll(Colors.grey),
+          trackColor: MaterialStatePropertyAll(Colors.white24),
+        ),
+        dropdownMenuTheme: DropdownMenuThemeData(
+
+          textStyle: const TextStyle(color: Colors.white),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.grey[700],
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ),
+
+      themeMode: settingsController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
           locale: settingsController.locale.value,
           translations: AppTranslations(),
           home: AuthView(),

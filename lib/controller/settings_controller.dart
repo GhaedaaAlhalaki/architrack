@@ -1,10 +1,10 @@
-
 import 'package:architrack/view/auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsController extends GetxController {
+
   var isDarkMode = false.obs;
   var locale = const Locale('ar').obs;
 
@@ -40,6 +40,6 @@ class SettingsController extends GetxController {
   }
 
   void logout() {
-    Get.to(() => AuthView(),);
+    Get.to(() => AuthView());
   }
 }
