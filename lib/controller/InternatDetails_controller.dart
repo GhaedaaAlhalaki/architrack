@@ -364,7 +364,9 @@ class InternalSpecsController extends GetxController {
     Get.to(() => PriceScreen(), arguments: {
       'buildingTypeId': buildingTypeId,
       'combinedSpecifications': combinedSpecs,
-    });
+    },
+      transition: Transition.circularReveal,
+      duration: const Duration(milliseconds: 2000),);
   }
 
   @override

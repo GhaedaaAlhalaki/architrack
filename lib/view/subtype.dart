@@ -64,7 +64,9 @@ class SubtypePage extends StatelessWidget {
                         arguments: {
                           'buildingTypeId': subtype.id,
                           'type': 'exterior',
-                        },);
+                        },
+                        transition: Transition.fade,
+                        duration: const Duration(milliseconds: 1000),);
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Material(

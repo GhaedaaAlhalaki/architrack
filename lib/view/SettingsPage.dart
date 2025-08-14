@@ -12,8 +12,10 @@ class SettingsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title:  Text('settings'.tr),
+
+        title:  Text('settings'),
         backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),

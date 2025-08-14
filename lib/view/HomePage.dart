@@ -100,7 +100,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  // دالة مساعدة لتحديد الصفحة مع مفتاح فريد لكل صفحة
   Widget _getPage(int index) {
     switch (index) {
       case 0:
@@ -261,27 +260,11 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         );
                       }),
                     )),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Container(
-                        height: 2,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.shade200.withOpacity(0.5),
-                              blurRadius: 5,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -399,24 +382,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   },
                 ),
               ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.shade300.withOpacity(0.5),
-                        blurRadius: 5,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+
+              const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
@@ -561,24 +528,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.shade300.withOpacity(0.5),
-                        blurRadius: 5,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+
+              const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Obx(() => ExpansionTile(

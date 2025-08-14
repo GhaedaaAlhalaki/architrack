@@ -16,7 +16,7 @@ class OwnershipDocumentsView extends StatelessWidget {
         backgroundColor: const Color(0xFFFFC107),
         title: Text(
           'إرسال ثبوتيات ملكية مشروع: $projectId',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold,color: Colors.white),
         ),
       ),
       body: Padding(
@@ -46,7 +46,7 @@ class OwnershipDocumentsView extends StatelessWidget {
                         style: TextStyle(color: filePath != null ? Colors.green : Colors.red),
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.attach_file, color: Colors.blue),
+                        icon: const Icon(Icons.attach_file, color: Colors.amber),
                         onPressed: () => controller.pickDocument(entry.key),
                       ),
                     ),
@@ -57,7 +57,9 @@ class OwnershipDocumentsView extends StatelessWidget {
               ElevatedButton(
                 onPressed: () async {
                   await controller.sendDocuments(projectId);
-                  Get.to(() => ContractSignView());
+                  Get.to(() => ContractSignView(),
+                    transition: Transition.fade,
+                    duration: const Duration(milliseconds: 1000),);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFFFC107),
