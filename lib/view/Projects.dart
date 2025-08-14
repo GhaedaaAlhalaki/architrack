@@ -228,7 +228,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
         Get.to(() => DetailsScreen(
           projectStatus: project.status,
           projectId: project.id, // Pass the project ID
-        ));
+        ),
+          transition: Transition.fade,
+          duration: const Duration(milliseconds: 1000), );
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(

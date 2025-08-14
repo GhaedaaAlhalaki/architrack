@@ -50,7 +50,9 @@ class BuildingTypeSelectionPage extends StatelessWidget {
                         onTap: () {
                           controller.selectType(2, 'غير سكني');
                           controller.sendTypeAndNavigate(() {
-                            Get.to(() => SubtypePage(parentId: 2, typeName: 'غير سكني'));
+                            Get.to(() => SubtypePage(parentId: 2, typeName: 'غير سكني'),
+                              transition: Transition.fade,
+                              duration: const Duration(milliseconds: 1000),);
                           });
                         },
                       ),
