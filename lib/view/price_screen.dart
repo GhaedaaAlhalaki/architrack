@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controller/controller_Pricedatelisbuild.dart';
+import 'external_details.dart';
+import 'internal_details.dart';
 
 
 class PriceScreen extends StatelessWidget {
@@ -143,12 +145,16 @@ class PriceScreen extends StatelessWidget {
 
 
               _buildSpecsCard('المواصفات الخارجية', externalSpecsForDisplay, () {
-                Get.back();
+                Get.to(() => ExternalSpecsPage(),
+                  transition: Transition.circularReveal,
+                  duration: const Duration(milliseconds: 2000),);
               }),
 
 
               _buildSpecsCard('المواصفات الداخلية', internalSpecsForDisplay, () {
-                Get.back();
+                Get.to(() => InternalSpecsPage(),
+                  transition: Transition.circularReveal,
+                  duration: const Duration(milliseconds: 2000),);
               }),
 
               const SizedBox(height: 30),

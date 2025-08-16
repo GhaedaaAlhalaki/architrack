@@ -1,8 +1,9 @@
 import 'package:get/get.dart';
+import '../services/api_service.dart';
 
 class DetailsController extends GetxController {
-  // متغيرات Rx قابلة للملاحظة لتخزين بيانات المشروع
-  // ستتغير هذه المتغيرات تلقائيًا عند تحديث قيمها
+  final ApiService _apiService = ApiService();
+
   var projectName = ''.obs;
   var projectPrice = ''.obs;
   var projectStartDate = ''.obs;
@@ -11,54 +12,64 @@ class DetailsController extends GetxController {
   var internalDetails = <String>[].obs;
   var externalDetails = <String>[].obs;
 
-  // متغير لمراقبة التبويب المحدد
   var selectedTabIndex = 0.obs;
 
-  // دالة لتغيير التبويب
   void selectTab(int index) {
     selectedTabIndex.value = index;
   }
 
-  // دالة لجلب بيانات المشروع من الواجهة الخلفية (الـ API)
-  // حاليًا، سنستخدم بيانات وهمية (Mock Data)
   void fetchProjectDetails(int projectId) async {
-    // يمكنك هنا إضافة كود جلب البيانات الفعلي من API
-    // على سبيل المثال:
-    // final response = await http.get(Uri.parse('your_laravel_api/projects/$projectId'));
-    // if (response.statusCode == 200) {
-    //   final data = json.decode(response.body);
-    //   // قم بتحديث المتغيرات هنا
-    // }
+    try {
 
-    // هنا نستخدم بيانات وهمية (Mock Data) لمحاكاة الاستجابة
-    // يمكنك استبدال هذا الجزء بكود الربط الفعلي لاحقاً
-    await Future.delayed(const Duration(seconds: 1)); // محاكاة وقت التحميل
+      final response = await _apiService.get('/projects/$projectId');
 
-    // تحديث المتغيرات بقيم جديدة
-    projectName.value = 'مشروع فيلا الفيروز الجديد';
-    projectPrice.value = '3,000,000 ريال';
-    projectStartDate.value = '20/08/2024';
-    projectEndDate.value = '20/08/2025';
-    projectStatus.value = 'approved'; // أو 'pending'
-    internalDetails.value = [
-      'عدد الغرف: 5',
-      'مساحة المعيشة: 150 م²',
-      'نوع الأرضية: باركيه',
-    ];
-    externalDetails.value = [
-      'الحديقة: 70 م²',
-      'موقف سيارات: متوفر',
-      'الإطلالة: بحرية',
-    ];
+      if (response.containsKey('data')) {
+        final projectData = response['data'];
+
+
+        projectName.value = projectData['name'] ?? 'N/A';
+        projectPrice.value = projectData['total_price'] != null
+            ? '${projectData['total_price']} ريال'
+            : 'N/A';
+        projectStatus.value = projectData['status'] ?? 'N/A';
+
+        if (projectData['started_at'] != null) {
+          projectStartDate.value = projectData['started_at'].toString().split('T')[0];
+        } else {
+          projectStartDate.value = 'N/A';
+        }
+        if (projectData['end_at'] != null) {
+          projectEndDate.value = projectData['end_at'].toString().split('T')[0];
+        } else {
+          projectEndDate.value = 'N/A';
+        }
+
+        final internalSpecs = (projectData['specifications'] as List)
+            .where((spec) => spec['building_specification']['type_label'] == 'Interior')
+            .toList();
+        final externalSpecs = (projectData['specifications'] as List)
+            .where((spec) => spec['building_specification']['type_label'] == 'Exterior')
+            .toList();
+
+        internalDetails.value = internalSpecs
+            .map((spec) =>
+        '${spec['building_specification']['name_ar']}: ${spec['display_value']}')
+            .toList();
+        externalDetails.value = externalSpecs
+            .map((spec) =>
+        '${spec['building_specification']['name_ar']}: ${spec['display_value']}')
+            .toList();
+      }
+    } catch (e) {
+
+      print('Failed to fetch project details: $e');
+
+    }
   }
 
-  // يتم استدعاء هذه الدالة تلقائياً عند تهيئة الـ Controller
   @override
   void onInit() {
     super.onInit();
-    // يمكنك استدعاء دالة جلب البيانات هنا
-    // fetchProjectDetails(projectId);
-    // لكن بما أن الـ projectId يتم تمريره في الـ constructor،
-    // سنقوم باستدعائه من الواجهة الرئيسية
+
   }
 }
