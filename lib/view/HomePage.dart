@@ -1,5 +1,6 @@
 import 'package:architrack/view/Projects.dart';
 import 'package:architrack/view/building_type.dart';
+import 'package:architrack/view/chat_page.dart';
 import 'package:architrack/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -682,6 +683,12 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         return PaymentsScreen(key: const ValueKey<int>(2));
       case 3:
         return SettingsPage(key: const ValueKey<int>(3));
+       case 4:
+        return ChatScreen(
+          key: const ValueKey<int>(4),
+          userId: "123", // هنا حط الـ userId الحقيقي
+          wsUrl: "ws://10.0.2.2:8080", // أو عنوان السيرفر WebSocket عندك
+        );
       default:
         return const Center(
           key: ValueKey<int>(4),
@@ -727,6 +734,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           Icon(Icons.menu_book_outlined, size: 30, color: Colors.white),
           Icon(Icons.attach_money, size: 30, color: Colors.white),
           Icon(Icons.settings_outlined, size: 30, color: Colors.white),
+          Icon(Icons.chat , size: 30,color: Colors.white,)
         ],
       )),
     );

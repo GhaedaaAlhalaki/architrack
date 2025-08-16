@@ -50,6 +50,10 @@ dependencies:
   firebase_core: ^4.0.0
   flutter_local_notifications: ^19.4.0
   firebase_messaging: ^16.0.0
+  path_provider: ^2.1.1
+  just_audio: ^0.9.34
+  video_player: ^2.7.2
+  web_socket_channel: ^2.4.0
 
 
   
