@@ -14,7 +14,8 @@ class DetailsScreen extends StatelessWidget {
     required this.projectStatus,
     required this.projectId,
   }) {
-    // استدعاء دالة جلب البيانات عند إنشاء الواجهة
+
+
     controller.fetchProjectDetails(projectId);
   }
 
@@ -44,7 +45,7 @@ class DetailsScreen extends StatelessWidget {
       ),
       body: Obx(
             () {
-          // يمكنك إضافة مؤشر تحميل هنا بينما يتم جلب البيانات
+
           if (controller.projectName.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -63,9 +64,7 @@ class DetailsScreen extends StatelessWidget {
       ),
     );
   }
-  // -------------------------
-  // رأس الصفحة مع البطاقات
-  // -------------------------
+
   Widget _buildProjectHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +73,7 @@ class DetailsScreen extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Text(
-            controller.projectName.value, // استخدام قيمة من الكنترولر
+            controller.projectName.value,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -182,7 +181,6 @@ class DetailsScreen extends StatelessWidget {
     final statusText = controller.projectStatus.value == 'approved' ? 'مقبول' : 'قيد الانتظار';
     final statusColor = controller.projectStatus.value == 'approved' ? Colors.green : Colors.orange;
 
-    // ... نفس الكود السابق مع تغيير استخدام المتغيرات
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 600),
@@ -241,9 +239,7 @@ class DetailsScreen extends StatelessWidget {
   }
 
 
-  // -------------------------
-  // تبويب التفاصيل الداخلية والخارجية
-  // -------------------------
+
   Widget _buildTabSelector() {
     return Obx(() {
       final index = controller.selectedTabIndex.value;
@@ -276,9 +272,7 @@ class DetailsScreen extends StatelessWidget {
     );
   }
 
-  // -------------------------
-  // قائمة التفاصيل مع أنيميشن
-  // -------------------------
+
   Widget _buildAnimatedDetailsList() {
     return Obx(() {
       final isInternal = controller.selectedTabIndex.value == 0;
@@ -335,42 +329,48 @@ class DetailsScreen extends StatelessWidget {
     });
   }
 
-  // -------------------------
-  // الأزرار السفلية
-  // -------------------------
+
 
   Widget _buildBottomButtons() {
-    final isApproved = controller.projectStatus.value == 'approved';
-
+    final String status = controller.projectStatus.value;
+    final bool isApproved = status == 'approved';
+    final bool isInProgress = status == 'in progress';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Row(
         children: [
-          Expanded(
-            child: _buildActionButton(
-              icon: Icons.timeline,
-              label: 'عرض المراحل',
-              onPressed: () {
-                Get.to(() => ProjectTimelinePage(projectId: 1),
-                  transition: Transition.fade,
-                  duration: const Duration(milliseconds: 1000),);
-              },
+
+          if (isInProgress)
+            Expanded(
+              child: _buildActionButton(
+                icon: Icons.timeline,
+                label: 'عرض المراحل',
+                onPressed: () {
+                  Get.to(
+                        () => ProjectTimelinePage(projectId: projectId),
+                    transition: Transition.fade,
+                    duration: const Duration(milliseconds: 1000),
+                  );
+                },
+              ),
             ),
-          ),
-          if (isApproved) ...[
-            const SizedBox(width: 12),
+
+          if (isInProgress && isApproved) const SizedBox(width: 12),
+
+          if (isApproved)
             Expanded(
               child: _buildActionButton(
                 icon: Icons.upload_file,
                 label: 'إرسال الوثائق',
                 onPressed: () {
-                  Get.to(() => OwnershipDocumentsView(projectId: 1),
+                  Get.to(
+                        () => OwnershipDocumentsView(projectId: projectId),
                     transition: Transition.fade,
-                    duration: const Duration(milliseconds: 1000),);
+                    duration: const Duration(milliseconds: 1000),
+                  );
                 },
               ),
             ),
-          ],
         ],
       ),
     );

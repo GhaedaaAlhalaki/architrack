@@ -11,8 +11,8 @@ class Project {
   String appliedAt;
   String? startedAt;
   String? endAt;
-  int specificationsCount;
-  int totalPrice;
+  int? specificationsCount;
+  int? totalPrice;
 
   Project({
     required this.id,
@@ -22,8 +22,8 @@ class Project {
     required this.appliedAt,
     this.startedAt,
     this.endAt,
-    required this.specificationsCount,
-    required this.totalPrice,
+    this.specificationsCount,
+    this.totalPrice,
   });
 
   factory Project.fromJson(Map<String, dynamic> json) {
@@ -35,8 +35,8 @@ class Project {
       appliedAt: json['applied_at'],
       startedAt: json['started_at'],
       endAt: json['end_at'],
-      specificationsCount: json['specifications_count'],
-      totalPrice: json['total_price'],
+      specificationsCount: json['specifications_count'] as int?,
+      totalPrice: json['total_price'] as int?,
     );
   }
 }
