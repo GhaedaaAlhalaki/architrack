@@ -1,59 +1,119 @@
+import 'package:architrack/model/subtype_model.dart';
+import 'package:architrack/view/HomePage.dart';
 import 'package:get/get.dart';
-
-class PhaseData {
-  final String title;
-  final String tip;
-  final String note;
-  final List<String> attachments;
-
-  PhaseData({
-    required this.title,
-    required this.tip,
-    required this.note,
-    required this.attachments,
-  });
-}
+import '../services/api_service.dart';
+import '../view/FurnitureCompany.dart';
+import 'package:flutter/material.dart';
 
 class ProjectStatusController extends GetxController {
-  var currentPhaseIndex = 2.obs; 
-  var isAdmin = true.obs; 
+  final int projectId;
+  ProjectStatusController({required this.projectId});
 
-  List<PhaseData> phases = [
-    PhaseData(
-      title: 'استلام الطلب',
-      tip: 'تأكد من وضوح الطلبات قبل التنفيذ.',
-      note: 'يرجى إرسال جميع الوثائق المطلوبة للبدء.',
-      attachments: ['order_details.pdf'],
-    ),
-    PhaseData(
-      title: 'تخطيط أولي',
-      tip: 'الخطة الجيدة تقلل الأخطاء.',
-      note: 'يرجى مراجعة توزيع الغرف في المسقط الأفقي.',
-      attachments: ['ground_floor_plan.jpg'],
-    ),
-    PhaseData(
-      title: 'تنفيذ الأساسات',
-      tip: 'الأساسات هي الأساس!',
-      note: 'تم بدء الحفر وفق المخطط المعتمد.',
-      attachments: ['foundation_report.pdf'],
-    ),
-    PhaseData(
-      title: 'الهيكل الإنشائي',
-      tip: 'الهيكل يجب أن يحقق السلامة.',
-      note: 'يرجى التحقق من سلامة الأعمدة قبل الصب.',
-      attachments: ['structure_notes.pdf'],
-    ),
-    PhaseData(
-      title: 'التشطيبات',
-      tip: 'تشطيب دقيق يرضي العميل.',
-      note: 'يجب التنسيق مع العميل لاختيار الألوان.',
-      attachments: ['finishing_options.pdf'],
-    ),
-    PhaseData(
-      title: 'التسليم النهائي',
-      tip: 'تم الإنجاز بنجاح!',
-      note: 'تم إغلاق المشروع بعد موافقة العميل.',
-      attachments: ['final_report.pdf'],
-    ),
-  ];
+  var currentPhaseIndex = 0.obs;
+  var isAdmin = true.obs;
+  var phases = <PhaseData>[].obs;
+  var isLoading = true.obs;
+  var errorMessage = ''.obs;
+
+  final ApiService apiService = ApiService();
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchPhases();
+  }
+
+  Future<void> fetchPhases() async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final response = await apiService.post('/projects/phases', {
+        'project_id': projectId,
+      });
+
+      print('Phases API Response: $response');
+
+      if (response.containsKey('data')) {
+        List<PhaseData> loadedPhases = [];
+        for (var item in response['data']) {
+          List<String> files = [];
+
+          if (item['projectFile'] != null &&
+              item['projectFile']['file_url'] != null) {
+            files.add("http://10.224.226.229:8000${item['projectFile']['file_url']}");
+          }
+
+          loadedPhases.add(PhaseData(
+            id: item['id'],
+            title: item['status_label'] ?? item['name'].toString(),
+            tip: item['description'] ?? '',
+            note: 'المدة المتوقعة: ${item['expected_duration'].toString()} أيام',
+            attachments: files,
+            // 🔹 استخدم approved_by_client لتحديد الحالة
+            status: (item['approved_by_client'] == true)
+                ? 'done'
+                : (item['status'] ?? 'start'),
+          ));
+        }
+        phases.assignAll(loadedPhases);
+      } else {
+        errorMessage.value = 'لا توجد بيانات للمراحل';
+      }
+    } catch (e) {
+      print('❌ Error fetching phases: $e');
+      errorMessage.value = 'فشل في تحميل مراحل المشروع';
+      Get.snackbar('خطأ', 'فشل في تحميل مراحل المشروع');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> completePhase(int index) async {
+    final phase = phases[index];
+
+    try {
+      isLoading.value = true;
+
+      final response = await apiService.post(
+        '/project/phases/${phase.id}/approve', // الرابط الجديد
+        {},
+      );
+
+      if (response.containsKey('success') && response['success'] == true) {
+        // 🔹 تحديث الحالة محليًا
+        phases[index].status = 'done';
+        phases.refresh();
+
+        if (index < phases.length - 1) {
+          currentPhaseIndex.value++;
+        } else {
+          _showCompletionDialog();
+        }
+
+        Get.snackbar("نجاح", response['message'] ?? "تم تشطيب المرحلة بنجاح");
+      } else {
+        Get.snackbar("خطأ", response['message'] ?? "فشل في تشطيب المرحلة");
+      }
+    } catch (e) {
+      Get.snackbar("خطأ", "فشل في الاتصال: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void _showCompletionDialog() {
+    Get.defaultDialog(
+      title: "تم إنجاز جميع المراحل!",
+      middleText: "هل تود رؤية شركات أثاث مقترحة؟",
+      textConfirm: "نعم",
+      textCancel: "لاحقًا",
+      confirmTextColor: Colors.white,
+      onConfirm: () {
+        Get.back();
+        Get.to(() => FurnitureCompaniesPage());
+      },
+      onCancel: () => Get.offAll(() => HomePage()),
+    );
+  }
 }

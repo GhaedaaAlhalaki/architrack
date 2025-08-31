@@ -1,4 +1,7 @@
+import 'package:architrack/controller/Stripe_Controller.dart';
 import 'package:architrack/view/projectstatus.dart';
+import 'package:architrack/view/stripe.dart';
+import 'package:architrack/widget/buttom.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +18,8 @@ class ProjectsPage extends StatefulWidget {
 
 class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMixin {
   final ProjectsController controller = Get.put(ProjectsController());
+  final StripeController stripeController = Get.put(StripeController());
+
 
   List<AnimationController> _controllers = [];
   List<Animation<Offset>> _slideAnimations = [];
@@ -218,93 +223,127 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     );
   }
 
-  Widget _buildProjectCard(Project project) {
-    final gradientStart = Colors.amber.shade100;
-    final gradientEnd = Colors.amber.shade400;
-    final isFinished = project.status == 'completed';
+Widget _buildProjectCard(Project project) {
+  final gradientStart = Colors.amber.shade100;
+  final gradientEnd = Colors.amber.shade400;
+  final isFinished = project.status == 'completed';
 
-    return InkWell(
-      onTap: () {
-        Get.to(() => DetailsScreen(
+  return InkWell(
+    onTap: () {
+      Get.to(
+        () => DetailsScreen(
           projectStatus: project.status,
-          projectId: project.id, // Pass the project ID
+          projectId: project.id,
         ),
-          transition: Transition.fade,
-          duration: const Duration(milliseconds: 1000), );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [gradientStart, gradientEnd],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.amber.shade400.withOpacity(0.6),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            )
-          ],
+        transition: Transition.fade,
+        duration: const Duration(milliseconds: 1000),
+      );
+    },
+    borderRadius: BorderRadius.circular(16),
+    child: Container(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          colors: [gradientStart, gradientEnd],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    project.name,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.brown,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Icon(
-                  isFinished ? Icons.check_circle : Icons.hourglass_bottom,
-                  color: isFinished ? Colors.green.shade600 : Colors.amber.shade600,
-                  size: 28,
-                ),
-              ],
-            ),
-            const Divider(height: 20, color: Colors.brown),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildInfoColumn('الحالة', project.statusLabel),
-                _buildInfoColumn('عدد المواصفات', project.specificationsCount.toString()),
-                _buildInfoColumn('السعر الإجمالي', '${project.totalPrice.toString()}'),
-              ],
-            ),
-            const Divider(height: 20, color: Colors.brown),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildDateText(
-                  'تاريخ التقديم:',
-                  project.appliedAt,
-                ),
-                _buildDateText(
-                  project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
-                  project.endAt,
-                ),
-              ],
-            ),
-          ],
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.amber.shade400.withOpacity(0.6),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          )
+        ],
       ),
-    );
-  }
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ======= العنوان والحالة =======
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  project.name,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.brown,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(
+                isFinished ? Icons.check_circle : Icons.hourglass_bottom,
+                color: isFinished ? Colors.green.shade600 : Colors.amber.shade600,
+                size: 28,
+              ),
+            ],
+          ),
+
+          const Divider(height: 20, color: Colors.brown),
+
+          // ======= المعلومات الأساسية =======
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildInfoColumn('الحالة', project.statusLabel),
+              _buildInfoColumn('عدد المواصفات', project.specificationsCount.toString()),
+              _buildInfoColumn('السعر الإجمالي', '${project.totalPrice.toString()}'),
+            ],
+          ),
+
+          const Divider(height: 20, color: Colors.brown),
+
+          // ======= التواريخ =======
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildDateText('تاريخ التقديم:', project.appliedAt),
+              _buildDateText(
+                project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
+                project.endAt,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          // ======= زر الدفع =======
+Align(
+  alignment: Alignment.centerRight,
+  child: ButtonWidget(
+    text: "ادفع الآن",
+    icon: const Icon(Icons.payment, color: Colors.white),
+    backgroundColor: Colors.amber[600],
+    onTap: () async { // <-- هنا async
+      try {
+        final url = await stripeController.createStripeUrl(project.id.toString());
+        if (url != null) {
+          Get.to(() => StripeWebviewPage(url: url));
+        } else {
+          print('url=$url');
+          Get.snackbar('خطأ', 'فشل في جلب رابط الدفع');
+        }
+      } catch (e) {
+        print('Stripe error: $e');
+        Get.snackbar('خطأ', 'حدث خطأ أثناء محاولة الدفع');
+      }
+    },
+  ),
+),
+
+        ],
+      ),
+    ),
+  );
+}
+
 
   Widget _buildInfoColumn(String title, String value) {
     return Column(
