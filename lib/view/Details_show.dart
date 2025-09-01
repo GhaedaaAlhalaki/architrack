@@ -333,8 +333,8 @@ class DetailsScreen extends StatelessWidget {
 
   Widget _buildBottomButtons() {
     final String status = controller.projectStatus.value;
-    final bool isApproved = status == 'approved';
-    final bool isInProgress = status == 'in progress';
+    final bool isApproved = status == 'pending';
+    final bool isInProgress = status == 'pending';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Row(

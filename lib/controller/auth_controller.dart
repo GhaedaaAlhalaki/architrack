@@ -1,4 +1,5 @@
 import 'package:architrack/view/HomePage.dart';
+import 'package:architrack/view/stripe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -167,7 +168,8 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
         await sendDeviceInfo(token);
 
         Get.snackbar('Success', 'Login successful');
-        Get.offAll(() => HomePage());
+       Get.offAll(() => HomePage());
+       //Get.offAll(() => StripePaymentButton());
       } else {
         Get.snackbar('Error', 'Login failed');
       }

@@ -1,18 +1,20 @@
-import 'package:architrack/view/FurnitureCompany.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:architrack/controller/projectstatus_controller.dart';
-import 'package:architrack/view/sendmodification.dart';
-
-import 'package:architrack/widget/buttom.dart';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:open_file/open_file.dart';
+import '../controller/projectstatus_controller.dart';
+import '../widget/buttom.dart';
 
 class ProjectTimelinePage extends StatelessWidget {
   final int projectId;
-  const ProjectTimelinePage({Key? key, required this.projectId}) : super(key: key);
+  const ProjectTimelinePage({Key? key, required this.projectId})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(ProjectStatusController());
+    final controller = Get.put(ProjectStatusController(projectId: projectId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -21,14 +23,23 @@ class ProjectTimelinePage extends StatelessWidget {
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
       ),
-      body: ListView.builder(
-        itemCount: controller.phases.length,
-        padding: const EdgeInsets.all(16),
-        itemBuilder: (context, index) {
-          return Obx(() {
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (controller.phases.isEmpty) {
+          return Center(child: Text(controller.errorMessage.value));
+        }
+
+        return ListView.builder(
+          itemCount: controller.phases.length,
+          padding: const EdgeInsets.all(16),
+          itemBuilder: (context, index) {
             final phase = controller.phases[index];
-            final isDone = index < controller.currentPhaseIndex.value;
-            final isCurrent = index == controller.currentPhaseIndex.value;
+            final isDone = phase.status == 'done';
+            final isCurrent =
+                !isDone && index == controller.currentPhaseIndex.value;
 
             Color iconColor = isDone
                 ? const Color(0xFF66BB6A)
@@ -49,11 +60,7 @@ class ProjectTimelinePage extends StatelessWidget {
                   children: [
                     Column(
                       children: [
-                        Icon(
-                          iconData,
-                          color: iconColor,
-                          size: 28,
-                        ),
+                        Icon(iconData, color: iconColor, size: 28),
                         if (index != controller.phases.length - 1)
                           Container(
                             width: 2,
@@ -83,10 +90,9 @@ class ProjectTimelinePage extends StatelessWidget {
                                   Text(
                                     phase.title,
                                     style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black87),
                                   ),
                                 ],
                               ),
@@ -94,77 +100,70 @@ class ProjectTimelinePage extends StatelessWidget {
                               Text(
                                 "📌 ${phase.tip}",
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey[800],
-                                ),
+                                    fontSize: 14, color: Colors.grey[800]),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 "📝 ${phase.note}",
                                 style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey[700],
-                                ),
+                                    fontSize: 13, color: Colors.grey[700]),
                               ),
                               const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 8,
-                                children: phase.attachments.map((file) {
-                                  return Chip(
-                                    label: Text(file,
-                                        style: const TextStyle(
-                                            color: Colors.black)),
-                                    backgroundColor: Colors.amber[200],
-                                    avatar: const Icon(Icons.attach_file,
-                                        size: 18),
-                                  );
-                                }).toList(),
-                              ),
+
+                              // 📂 الملفات
+                              if (phase.attachments.isNotEmpty)
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: phase.attachments.map((fileUrl) {
+                                    final fileName = fileUrl.split('/').last;
+                                    return ActionChip(
+                                      label: Text("📂 $fileName",
+                                          style: const TextStyle(
+                                              color: Colors.black)),
+                                      backgroundColor: Colors.amber[200],
+                                      onPressed: () async {
+                                        try {
+                                          final response =
+                                              await http.get(Uri.parse(fileUrl));
+                                          if (response.statusCode == 200) {
+                                            final bytes = response.bodyBytes;
+                                            final dir =
+                                                await getApplicationDocumentsDirectory();
+                                            final filePath =
+                                                "${dir.path}/$fileName";
+                                            final file = await File(filePath)
+                                                .writeAsBytes(bytes);
+                                            await OpenFile.open(file.path);
+                                          } else {
+                                            Get.snackbar(
+                                                "خطأ",
+                                                "فشل تحميل الملف: ${response.statusCode}");
+                                          }
+                                        } catch (e) {
+                                          Get.snackbar("خطأ",
+                                              "لا يمكن تحميل أو فتح الملف: $e");
+                                        }
+                                      },
+                                    );
+                                  }).toList(),
+                                )
+                              else
+                                const Text("لا يوجد ملفات",
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.grey)),
+
+                              // 🔹 زر تشطيب المرحلة يظهر فقط للمراحل غير المكتملة
                               if (controller.isAdmin.value && isCurrent)
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     ButtonWidget(
                                       text: "تشطيب المرحلة",
-                                      onTap: () {
-                                        if (controller.currentPhaseIndex.value <
-                                            controller.phases.length - 1) {
-                                          controller.currentPhaseIndex.value++;
-                                        } else {
-                                          
-                                          Get.defaultDialog(
-                                            title: "تم إنجاز جميع المراحل!",
-                                            middleText:
-                                                "هل تود رؤية شركات أثاث مقترحة؟",
-                                            textConfirm: "نعم",
-                                            textCancel: "لاحقًا",
-                                            confirmTextColor: Colors.white,
-                                            onConfirm: () {
-                                              Get.back();
-                                              Get.to(() =>
-                                                  FurnitureCompaniesPage());
-                                            },
-                                            onCancel: () {
-                                              Get.back(); 
-                                            },
-                                          );
-                                        }
-                                      },
+                                      onTap: () =>
+                                          controller.completePhase(index),
                                       backgroundColor: Colors.amber[600]!,
                                       icon: const Icon(Icons.check,
-                                          size: 20, color: Colors.white),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    ButtonWidget(
-                                      text: "تعديل",
-                                      onTap: () {
-                                        Get.to(() => SendModificationPage(
-                                              phaseId: index.toString(),
-                                              phaseTitle: phase.title,
-                                            ));
-                                      },
-                                      backgroundColor: Colors.grey[700]!,
-                                      icon: const Icon(Icons.edit,
                                           size: 20, color: Colors.white),
                                     ),
                                   ],
@@ -179,9 +178,9 @@ class ProjectTimelinePage extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
             );
-          });
-        },
-      ),
+          },
+        );
+      }),
     );
   }
 }
