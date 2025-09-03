@@ -35,3 +35,22 @@ class Modification {
     required this.date,
   });
 }
+class PhaseData {
+  int id; // 🔹 مهم للـ API
+  String title;
+  String tip;
+  String note;
+  List<String> attachments;
+  String status;
+
+  PhaseData({
+    required this.id,
+    required this.title,
+    required this.tip,
+    required this.note,
+    required this.attachments,
+    required this.status,
+  });
+}
+
+

@@ -3,14 +3,12 @@ import 'dart:io';
 import 'package:architrack/firebase_options.dart';
 import 'package:architrack/services/local_notification_service.dart';
 import 'package:architrack/services/push_notification_service.dart';
+import 'package:architrack/view/stripe.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-
 import 'package:architrack/controller/auth_controller.dart';
 import 'package:architrack/controller/build_typecontroller.dart';
 import 'package:architrack/controller/controller_auth.dart';
@@ -113,7 +111,8 @@ class MyApp extends StatelessWidget {
       themeMode: settingsController.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
           locale: settingsController.locale.value,
           translations: AppTranslations(),
-          home: AuthView(),
+       // home:StripePaymentButton(),
+        home:AuthView()
         ));
 
   }
