@@ -1,72 +1,45 @@
 import 'package:get/get.dart';
 
+import '../services/api_service.dart';
+
 class PaymentsController extends GetxController {
 
-  var projectStages = [
-    {
-      "name": "التصميم المعماري",
-      "amount": "10,000 ر.س",
-      "status": "مدفوع",
-    },
-    {
-      "name": "التصميم الإنشائي",
-      "amount": "15,000 ر.س",
-      "status": "بانتظار الدفع",
-    },
-    {
-      "name": "التوثيقات القانونية",
-      "amount": "5,000 ر.س",
-      "status": "بانتظار الدفع",
-    },
-  ].obs;
+  final ApiService _apiService = Get.find<ApiService>();
 
-
-  var paymentHistory = [
-    {
-      "desc": "التصميم المعماري",
-      "amount": "10,000 ر.س",
-      "date": "2025-06-01",
-    },
-  ].obs;
-
-  final paymentMethods = <Map<String, String>>[
-    {"name": "بطاقة ائتمان", "icon": "credit_card"},
-    {"name": "محفظة إلكترونية", "icon": "account_balance_wallet"},
-    {"name": "تحويل بنكي", "icon": "account_balance"},
-  ];
-
-
-  var selectedStageIndex = (-1).obs;
+  var paymentHistory = <Map<String, dynamic>>[].obs;
+  var isLoading = true.obs;
+  var isError = false.obs;
   var selectedHistoryIndex = (-1).obs;
-  var selectedPaymentMethodIndex = (-1).obs;
 
-  
-  void payStage(int index) {
-    if (projectStages[index]["status"] == "بانتظار الدفع") {
-      projectStages[index]["status"] = "مدفوع";
-      paymentHistory.add({
-        "desc": projectStages[index]["name"]as String,
-        "amount": projectStages[index]["amount"]as String,
-        "date": DateTime.now().toString().split(" ")[0],
-      });
-      projectStages.refresh();
-      paymentHistory.refresh();
-    }
+  @override
+  void onInit() {
+    super.onInit();
+    fetchPaymentHistory();
   }
 
-  void selectStage(int index) {
-    selectedStageIndex.value =
-    (selectedStageIndex.value == index) ? -1 : index;
+  Future<void> fetchPaymentHistory() async {
+    isLoading.value = true;
+    isError.value = false;
+    try {
+      final response = await _apiService.get('/stripe/my-payments');
+
+      if (response.containsKey('data')) {
+        final List<dynamic> data = response['data'];
+        paymentHistory.assignAll(List<Map<String, dynamic>>.from(data));
+      } else {
+        throw Exception('هيكل الاستجابة غير صحيح: مفتاح "data" مفقود.');
+      }
+
+    } catch (e) {
+      print("Error fetching payment history: $e");
+      isError.value = true;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   void selectHistory(int index) {
     selectedHistoryIndex.value =
     (selectedHistoryIndex.value == index) ? -1 : index;
   }
-
-  void selectPaymentMethod(int index) {
-    selectedPaymentMethodIndex.value =
-    (selectedPaymentMethodIndex.value == index) ? -1 : index;
-  }
-
 }
