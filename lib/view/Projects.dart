@@ -1,17 +1,15 @@
-import 'package:architrack/controller/Stripe_Controller.dart';
-import 'package:architrack/view/projectstatus.dart';
-import 'package:architrack/view/stripe.dart';
-import 'package:architrack/widget/buttom.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controller/ProjectsController.dart';
-import 'Details_show.dart';
-
-
+import '../controller/Stripe_Controller.dart';
+import '../view/Details_show.dart';
+import '../view/stripe.dart';
+import '../widget/buttom.dart';
 
 class ProjectsPage extends StatefulWidget {
   const ProjectsPage({super.key});
+
   @override
   _ProjectsPageState createState() => _ProjectsPageState();
 }
@@ -20,7 +18,6 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   final ProjectsController controller = Get.put(ProjectsController());
   final StripeController stripeController = Get.put(StripeController());
 
-
   List<AnimationController> _controllers = [];
   List<Animation<Offset>> _slideAnimations = [];
   List<Animation<double>> _fadeAnimations = [];
@@ -28,6 +25,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   @override
   void initState() {
     super.initState();
+
     ever(controller.projects, (_) {
       _initAnimations();
     });
@@ -44,18 +42,21 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     _slideAnimations = [];
     _fadeAnimations = [];
     final projects = controller.filteredProjects;
+
     for (int i = 0; i < projects.length; i++) {
       final animationController = AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 500),
       );
+
       final slideAnimation = Tween<Offset>(
-        begin: const Offset(0, 1.0),
+        begin: const Offset(0, 0.2),
         end: Offset.zero,
       ).animate(CurvedAnimation(
         parent: animationController,
         curve: Interval(i * 0.1, 1.0, curve: Curves.easeOut),
       ));
+
       final fadeAnimation = Tween<double>(
         begin: 0.0,
         end: 1.0,
@@ -63,6 +64,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
         parent: animationController,
         curve: Interval(i * 0.1, 1.0, curve: Curves.easeIn),
       ));
+
       _controllers.add(animationController);
       _slideAnimations.add(slideAnimation);
       _fadeAnimations.add(fadeAnimation);
@@ -113,7 +115,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(30),
-                        borderSide: BorderSide(color: Colors.yellow.shade700, width: 2),
+                        borderSide: BorderSide(color: Colors.amber.shade700, width: 2),
                       ),
                     ),
                   ),
@@ -130,6 +132,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                 child: Center(child: Text('لا توجد مشاريع مطابقة.', style: TextStyle(fontSize: 18))),
               );
             }
+
             if (_controllers.length != filtered.length) {
               _initAnimations();
               return SliverToBoxAdapter(child: Container());
@@ -179,12 +182,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       scrollDirection: Axis.horizontal,
       child: Obx(() {
         return Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            _buildFilterChip('الكل'),
-            _buildFilterChip('منتهية'),
-            _buildFilterChip('غير منتهية'),
-          ],
+          children: ['الكل', 'منتهية', 'غير منتهية'].map((label) => _buildFilterChip(label)).toList(),
         );
       }),
     );
@@ -223,127 +221,124 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     );
   }
 
-Widget _buildProjectCard(Project project) {
-  final gradientStart = Colors.amber.shade100;
-  final gradientEnd = Colors.amber.shade400;
-  final isFinished = project.status == 'completed';
+  Widget _buildProjectCard(Project project) {
+    final statusIconData = _getStatusIcon(project.status);
+    final statusIconColor = _getStatusColor(project.status);
 
-  return InkWell(
-    onTap: () {
-      Get.to(
-        () => DetailsScreen(
-          projectStatus: project.status,
-          projectId: project.id,
+    return InkWell(
+      onTap: () {
+        Get.to(
+              () => DetailsScreen(
+            projectStatus: project.status,
+            projectId: project.id,
+          ),
+          transition: Transition.fade,
+          duration: const Duration(milliseconds: 500),
+        );
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: _getCardGradient(project.status),
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.amber.shade400.withOpacity(0.5),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            )
+          ],
         ),
-        transition: Transition.fade,
-        duration: const Duration(milliseconds: 1000),
-      );
-    },
-    borderRadius: BorderRadius.circular(16),
-    child: Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: [gradientStart, gradientEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.amber.shade400.withOpacity(0.6),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ======= العنوان والحالة =======
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  project.name,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.brown,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ======= العنوان والأيقونة =======
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    project.name,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.brown,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
+                if (project.status == 'in_progress')
+                  RotationTransition(
+                    turns: AlwaysStoppedAnimation(DateTime.now().millisecond / 1000),
+                    child: Icon(
+                      statusIconData,
+                      color: statusIconColor,
+                      size: 28,
+                    ),
+                  )
+                else
+                  Icon(
+                    statusIconData,
+                    color: statusIconColor,
+                    size: 28,
+                  ),
+              ],
+            ),
+            const Divider(height: 20, color: Colors.brown),
+            // ======= المعلومات الأساسية =======
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildInfoColumn('الحالة', project.statusLabel),
+                _buildInfoColumn('عدد المواصفات', project.specificationsCount?.toString() ?? '-'),
+                _buildInfoColumn('السعر الإجمالي', project.totalPrice != null ? '${project.totalPrice} ر.س' : '-'),
+              ],
+            ),
+            const Divider(height: 20, color: Colors.brown),
+            // ======= التواريخ =======
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildDateText('تاريخ التقديم:', project.appliedAt),
+                _buildDateText(
+                  project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
+                  project.endAt,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // ======= زر الدفع =======
+            Align(
+              alignment: Alignment.centerRight,
+              child: ButtonWidget(
+                text: "ادفع الآن",
+                icon: const Icon(Icons.payment, color: Colors.white),
+                backgroundColor: Colors.amber[600],
+                onTap: () async {
+                  try {
+                    final url = await stripeController.createStripeUrl(project.id.toString());
+                    if (url != null) {
+                      Get.to(() => StripeWebviewPage(url: url));
+                    } else {
+                      Get.snackbar('خطأ', 'فشل في جلب رابط الدفع');
+                    }
+                  } catch (e) {
+                    Get.snackbar('خطأ', 'حدث خطأ أثناء محاولة الدفع');
+                  }
+                },
               ),
-              const SizedBox(width: 10),
-              Icon(
-                isFinished ? Icons.check_circle : Icons.hourglass_bottom,
-                color: isFinished ? Colors.green.shade600 : Colors.amber.shade600,
-                size: 28,
-              ),
-            ],
-          ),
-
-          const Divider(height: 20, color: Colors.brown),
-
-          // ======= المعلومات الأساسية =======
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildInfoColumn('الحالة', project.statusLabel),
-              _buildInfoColumn('عدد المواصفات', project.specificationsCount.toString()),
-              _buildInfoColumn('السعر الإجمالي', '${project.totalPrice.toString()}'),
-            ],
-          ),
-
-          const Divider(height: 20, color: Colors.brown),
-
-          // ======= التواريخ =======
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildDateText('تاريخ التقديم:', project.appliedAt),
-              _buildDateText(
-                project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
-                project.endAt,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // ======= زر الدفع =======
-Align(
-  alignment: Alignment.centerRight,
-  child: ButtonWidget(
-    text: "ادفع الآن",
-    icon: const Icon(Icons.payment, color: Colors.white),
-    backgroundColor: Colors.amber[600],
-    onTap: () async { // <-- هنا async
-      try {
-        final url = await stripeController.createStripeUrl(project.id.toString());
-        if (url != null) {
-          Get.to(() => StripeWebviewPage(url: url));
-        } else {
-          print('url=$url');
-          Get.snackbar('خطأ', 'فشل في جلب رابط الدفع');
-        }
-      } catch (e) {
-        print('Stripe error: $e');
-        Get.snackbar('خطأ', 'حدث خطأ أثناء محاولة الدفع');
-      }
-    },
-  ),
-),
-
-        ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   Widget _buildInfoColumn(String title, String value) {
     return Column(
@@ -351,20 +346,12 @@ Align(
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black54,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.brown,
-          ),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.brown),
         ),
       ],
     );
@@ -376,11 +363,7 @@ Align(
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: Colors.black54,
-          ),
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black54),
         ),
         if (dateString != null)
           Text(
@@ -389,5 +372,51 @@ Align(
           ),
       ],
     );
+  }
+
+  // ======= Helpers =======
+  IconData _getStatusIcon(String status) {
+    switch (status) {
+      case 'pending':
+        return Icons.hourglass_empty;
+      case 'approved':
+        return Icons.check_circle_outline;
+      case 'in_progress':
+        return Icons.autorenew;
+      case 'completed':
+        return Icons.check_circle;
+      default:
+        return Icons.info_outline;
+    }
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'pending':
+        return Colors.amber.shade200;
+      case 'approved':
+        return Colors.green.shade400;
+      case 'in_progress':
+        return Colors.orange.shade600;
+      case 'completed':
+        return Colors.green.shade600;
+      default:
+        return Colors.blueGrey;
+    }
+  }
+
+  List<Color> _getCardGradient(String status) {
+    switch (status) {
+      case 'pending':
+        return [Colors.amber.shade100, Colors.amber.shade200];
+      case 'approved':
+        return [Colors.amber.shade200, Colors.amber.shade300];
+      case 'in_progress':
+        return [Colors.amber.shade300, Colors.amber.shade400];
+      case 'completed':
+        return [Colors.amber.shade400, Colors.amber.shade500];
+      default:
+        return [Colors.amber.shade100, Colors.amber.shade200];
+    }
   }
 }

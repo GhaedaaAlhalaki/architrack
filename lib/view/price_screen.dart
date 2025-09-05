@@ -1,29 +1,22 @@
-import 'package:architrack/view/Projects.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../controller/controller_Pricedatelisbuild.dart';
 import 'external_details.dart';
 import 'internal_details.dart';
-
+import 'Projects.dart';
 
 class PriceScreen extends StatelessWidget {
-
   final PricingController controller = Get.find<PricingController>();
 
   PriceScreen({Key? key}) : super(key: key);
 
   String _formatValueForDisplay(dynamic value) {
-    if (value == true) {
-      return 'نعم';
-    } else if (value == false) {
-      return 'لا';
-    } else if (value == null || value.toString().isEmpty) {
-      return 'لم يتم التحديد';
-    }
+    if (value == true) return 'نعم';
+    if (value == false) return 'لا';
+    if (value == null || value.toString().isEmpty) return 'لم يتم التحديد';
     return value.toString();
   }
-
 
   Widget _buildSpecsCard(String title, List<Map<String, dynamic>> specs, VoidCallback onEditPressed) {
     return Card(
@@ -100,6 +93,27 @@ class PriceScreen extends StatelessWidget {
     );
   }
 
+  Widget _animatedSpecsCard(String title, List<Map<String, dynamic>> specs, VoidCallback onEditPressed, bool fromTopLeft) {
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween<Offset>(
+        begin: fromTopLeft ? const Offset(-1, -1) : const Offset(1, 1),
+        end: Offset.zero,
+      ),
+      duration: const Duration(milliseconds: 3000),
+      curve: Curves.easeOutBack,
+      builder: (context, offset, child) {
+        return Transform.translate(
+          offset: Offset(offset.dx * 200, offset.dy * 100), // تعديل المسافة حسب الذوق
+          child: Opacity(
+            opacity: 1 - (fromTopLeft ? -offset.dx : offset.dx).abs().clamp(0.0, 1.0),
+            child: child,
+          ),
+        );
+      },
+      child: _buildSpecsCard(title, specs, onEditPressed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -110,52 +124,33 @@ class PriceScreen extends StatelessWidget {
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         centerTitle: true,
         elevation: 0,
-        leading: Builder(
-          builder: (BuildContext context) {
-            return IconButton(
-              icon: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 700),
-                curve: Curves.elasticOut,
-                builder: (context, value, child) {
-                  return Transform.scale(
-                    scale: value,
-                    child: const Icon(Icons.arrow_back_ios, size: 24),
-                  );
-                },
-              ),
-              onPressed: () {
-                Get.back();
-              },
-            );
-          },
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, size: 24),
+          onPressed: () => Get.back(),
         ),
       ),
       body: Obx(() {
-
-        final List<Map<String, dynamic>> externalSpecsForDisplay = controller.allSpecifications.where((spec) => spec['type'] == 'external').toList();
-        final List<Map<String, dynamic>> internalSpecsForDisplay = controller.allSpecifications.where((spec) => spec['type'] == 'internal').toList();
-
+        final externalSpecsForDisplay = controller.allSpecifications.where((spec) => spec['type'] == 'external').toList();
+        final internalSpecsForDisplay = controller.allSpecifications.where((spec) => spec['type'] == 'internal').toList();
         final totalPrice = controller.calculatedTotalPrice.value;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Column(
             children: [
-
-
-              _buildSpecsCard('المواصفات الخارجية', externalSpecsForDisplay, () {
+              _animatedSpecsCard('المواصفات الخارجية', externalSpecsForDisplay, () {
                 Get.to(() => ExternalSpecsPage(),
                   transition: Transition.circularReveal,
-                  duration: const Duration(milliseconds: 2000),);
-              }),
+                  duration: const Duration(milliseconds: 2000),
+                );
+              }, true),
 
-
-              _buildSpecsCard('المواصفات الداخلية', internalSpecsForDisplay, () {
+              _animatedSpecsCard('المواصفات الداخلية', internalSpecsForDisplay, () {
                 Get.to(() => InternalSpecsPage(),
                   transition: Transition.circularReveal,
-                  duration: const Duration(milliseconds: 2000),);
-              }),
+                  duration: const Duration(milliseconds: 2000),
+                );
+              }, false),
 
               const SizedBox(height: 30),
 
@@ -165,16 +160,13 @@ class PriceScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('السعر الإجمالي:',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87)),
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87)),
                     Text('${totalPrice.toStringAsFixed(2)} SR',
-                        style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green)),
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.green)),
                   ],
                 ),
               ),
+
               const SizedBox(height: 40),
 
               Padding(
@@ -189,12 +181,8 @@ class PriceScreen extends StatelessWidget {
                     elevation: 8,
                   ),
                   onPressed: () {
-                    print('Confirm Order button pressed! Attempting to call submitAllSpecificationsToBackend()...');
                     controller.submitAllSpecificationsToBackend();
-                    Get.to(()=>ProjectsPage());
-
-
-
+                    Get.to(() => ProjectsPage());
                   },
                   child: const Center(
                     child: Text(

@@ -141,130 +141,111 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   ),
                 ),
               ),
-              SizedBox(
-                height: 220,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Obx(() => PageView.builder(
-                        controller: controller.pageController,
-                        itemCount: controller.displayedProjects.length,
-                        onPageChanged: (index) => controller.currentPage.value = index,
-                        itemBuilder: (context, index) {
-                          final project = controller.displayedProjects[index];
-                          return AnimatedBuilder(
-                            animation: controller.pageController,
-                            builder: (context, child) {
-                              double value = 1.0;
-                              double rotation = 0.0;
-                              if (controller.pageController.position.haveDimensions) {
-                                final pageOffset =
-                                    controller.pageController.page ?? controller.pageController.initialPage.toDouble();
-                                value = (1 - (pageOffset - index).abs() * 0.3).clamp(0.0, 1.0);
-                                rotation = (pageOffset - index) * 0.05;
-                              }
-                              return Transform.scale(
-                                scale: Curves.easeOut.transform(value),
-                                child: Transform.rotate(
-                                  angle: rotation,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.2),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(20),
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Image.network(
-                                              project['image']!,
-                                              fit: BoxFit.cover,
-                                            ),
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  begin: Alignment.bottomCenter,
-                                                  end: Alignment.topCenter,
-                                                  colors: [
-                                                    Colors.black.withOpacity(0.6),
-                                                    Colors.transparent,
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            Positioned(
-                                              bottom: 16,
-                                              left: 16,
-                                              child: Obx(() {
-                                                final isActive =
-                                                    index == controller.currentPage.value;
-                                                return AnimatedOpacity(
-                                                  opacity: isActive ? 1.0 : 0.0,
-                                                  duration:
-                                                  const Duration(milliseconds: 400),
-                                                  curve: Curves.easeIn,
-                                                  child: Text(
-                                                    project['title']!,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 22,
-                                                      fontWeight: FontWeight.bold,
-                                                      shadows: [
-                                                        Shadow(
-                                                          color: Colors.black54,
-                                                          offset: Offset(1, 1),
-                                                          blurRadius: 4,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                );
-                                              }),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      )),
-                    ),
-                    const SizedBox(height: 8),
-                    Obx(() => Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children:
-                      List.generate(controller.displayedProjects.length, (index) {
-                        bool isActive = index == controller.currentPage.value;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.fastOutSlowIn,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: isActive ? 16 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: isActive ? Colors.amber[600] : Colors.grey[400],
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        );
-                      }),
-                    )),
-
-                  ],
-                ),
-              ),
+    SizedBox(
+    height: 220,
+    child: Column(
+    children: [
+    Expanded(
+    child: Obx(() {
+    if (controller.displayedProjects.isEmpty) {
+    return Center(child: CircularProgressIndicator()); // عرض مؤشر تحميل
+    }
+    return PageView.builder(
+    controller: controller.pageController,
+    itemCount: controller.displayedProjects.length,
+    onPageChanged: (index) => controller.currentPage.value = index,
+    itemBuilder: (context, index) {
+    final project = controller.displayedProjects[index];
+    return AnimatedBuilder(
+    animation: controller.pageController,
+    builder: (context, child) {
+    double value = 1.0;
+    double rotation = 0.0;
+    if (controller.pageController.position.haveDimensions) {
+    final pageOffset = controller.pageController.page ?? controller.pageController.initialPage.toDouble();
+    value = (1 - (pageOffset - index).abs() * 0.3).clamp(0.0, 1.0);
+    rotation = (pageOffset - index) * 0.05;
+    }
+    return Transform.scale(
+    scale: Curves.easeOut.transform(value),
+    child: Transform.rotate(
+    angle: rotation,
+    child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: Container(
+    decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(20),
+    boxShadow: [
+    BoxShadow(
+    color: Colors.black.withOpacity(0.2),
+    blurRadius: 8,
+    offset: const Offset(0, 4),
+    ),
+    ],
+    ),
+    child: ClipRRect(
+    borderRadius: BorderRadius.circular(20),
+    child: Stack(
+    fit: StackFit.expand,
+    children: [
+    Image.network(
+   project['image']!,
+    fit: BoxFit.cover,
+    ),
+    Container(
+    decoration: BoxDecoration(
+    gradient: LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [
+    Colors.black.withOpacity(0.6),
+    Colors.transparent,
+    ],
+    ),
+    ),
+    ),
+    Positioned(
+    bottom: 16,
+    left: 16,
+    child: Obx(() {
+    final isActive = index == controller.currentPage.value;
+    return AnimatedOpacity(
+    opacity: isActive ? 1.0 : 0.0,
+    duration: const Duration(milliseconds: 400),
+    curve: Curves.easeIn,
+    child: Text(
+    project['title']!,
+    style: const TextStyle(
+    color: Colors.white,
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+    shadows: [
+    Shadow(
+    color: Colors.black54,
+    offset: Offset(1, 1),
+    blurRadius: 4,
+    ),
+    ],
+    ),
+    ),
+    );
+    }),
+    ),
+    ],
+    ),
+    ),
+    ),
+    ),
+    ),
+    );
+    },
+    );
+    },
+    );
+    }),
+    ), ],
+    ),
+    ),
               const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -288,101 +269,46 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 ),
               ),
               const SizedBox(height: 15),
-              SizedBox(
-                height: 250,
+              Obx(() => SizedBox(
+                height: 250, // أو الارتفاع المناسب لديك
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  controller: _scrollController,
                   itemCount: controller.sampleModels.length,
                   itemBuilder: (context, index) {
                     final model = controller.sampleModels[index];
-                    const cardWidth = 200.0 + 16.0;
-                    final centerOffset = _currentModelsScrollOffset + MediaQuery.of(context).size.width / 2;
-                    final cardCenter = index * cardWidth + (cardWidth / 2);
-                    final distance = (centerOffset - cardCenter).abs();
-                    final scale = (1.0 - (distance / (MediaQuery.of(context).size.width / 0.7))).clamp(0.9, 1.25);
-                    final rotation = Tween<double>(begin: 0.0, end: 0.5).evaluate(
-                        CurvedAnimation(
-                          parent: AlwaysStoppedAnimation(distance.clamp(0, MediaQuery.of(context).size.width / 2) / (MediaQuery.of(context).size.width / 2)),
-                          curve: Curves.easeOutCubic,
-                        )
-                    ) * (cardCenter > centerOffset ? 1 : -1);
-                    final opacity = Tween<double>(begin: 1.0, end: 0.8).evaluate(
-                        CurvedAnimation(
-                          parent: AlwaysStoppedAnimation(distance.clamp(0, MediaQuery.of(context).size.width / 2) / (MediaQuery.of(context).size.width / 2)),
-                          curve: Curves.easeOutCubic,
-                        )
-                    );
-                    return Transform.scale(
-                      scale: scale,
-                      child: Opacity(
-                        opacity: scale,
-                        child: GestureDetector(
-                          onTap: () => Get.to(
-                                () => ModelDetailsView(),
-                            transition: Transition.downToUp,
-                            duration: const Duration(milliseconds: 900),
-                            curve: Curves.easeOutCubic,
-                          ),
-                          child: Container(
-                            width: 200,
-                            margin: EdgeInsets.only(
-                              right: index == controller.sampleModels.length - 1 ? 0 : 5,
-                            ),
-                            child: Card(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              elevation: 8,
-                              shadowColor: Colors.amber.withOpacity(0.4),
-                              clipBehavior: Clip.antiAlias,
-                              child: Stack(
-                                children: [
-                                  Positioned.fill(
-                                    child: Image.network(
-                                      model['image']!,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    bottom: 0,
-                                    left: 0,
-                                    right: 0,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.amber.shade600,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.amber.withOpacity(0.5),
-                                            blurRadius: 6,
-                                            spreadRadius: 1,
-                                            offset: const Offset(0, -3),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Text(
-                                        model['title']!,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Container(
+                        width: 150, // أو العرض المناسب لك
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(15),
+                              child: Image.network(
+                                model['image'] ?? 'https://via.placeholder.com/150',
+                                height: 150,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
                               ),
                             ),
-                          ),
+                            const SizedBox(height: 8),
+                            Text(
+                              model['title'] ?? 'اسم غير معروف',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
                       ),
                     );
                   },
-                ),
-              ),
+                )
+              )),
 
               const SizedBox(height: 15),
               Padding(
@@ -533,7 +459,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Obx(() => ExpansionTile(
+                child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   title: Row(
                     children: [
@@ -582,97 +508,141 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                     ],
                   ),
                   children: [
-                    ...controller.customerWarnings.asMap().entries.map((entry) {
-                      int index = entry.key;
-                      Map<String, String> warning = entry.value;
-                      double delay = index * 0.1;
-                      return SlideTransition(
-                        position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-                          CurvedAnimation(
-                            parent: _animationController,
-                            curve: Interval(0.5 + delay, 1.0, curve: Curves.easeOut), // تم التعديل
-                          ),
-                        ),
-                        child: FadeTransition(
-                          opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                            CurvedAnimation(
-                              parent: _animationController,
-                              curve: Interval(0.5 + delay, 1.0, curve: Curves.easeIn), // تم التعديل
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                CircleAvatar(
-                                  backgroundImage: NetworkImage(warning['image']!),
-                                  radius: 28,
+                    Obx(() {
+                      if (controller.isLoading.value) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (controller.hasError.value) {
+                        return Center(child: Text(controller.errorMessage.value, style: TextStyle(color: Colors.red)));
+                      }
+                      if (controller.customerWarnings.isEmpty) {
+                        return const Center(child: Text('لا توجد تحذيرات حاليًا.'));
+                      }
+                      return Column(
+                        children: [
+                          ...controller.customerWarnings.asMap().entries.map((entry) {
+                            int index = entry.key;
+                            Map<String, dynamic> warning = entry.value;
+                            double delay = index * 0.1;
+
+                            return SlideTransition(
+                              position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+                                CurvedAnimation(
+                                  parent: _animationController,
+                                  curve: Interval(0.5 + delay, 1.0, curve: Curves.easeOut),
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        warning['name']!,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black87,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        warning['warning']!,
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                    ],
+                              ),
+                              child: FadeTransition(
+                                opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                                  CurvedAnimation(
+                                    parent: _animationController,
+                                    curve: Interval(0.5 + delay, 1.0, curve: Curves.easeIn),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                    const SizedBox(height: 10),
-                    FadeTransition(
-                      opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                        CurvedAnimation(
-                          parent: _animationController,
-                          curve: const Interval(0.8, 1.0, curve: Curves.easeIn), // تم التعديل
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Center(
-                          child: TextButton.icon(
-                            icon: Icon(Icons.add, color: Colors.amber.shade600),
-                            label: Text(
-                              'إضافة تحذير جديد',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade600,
+                                child: Card(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  elevation: 5,
+                                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(12.0),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // صورة العميل
+                                        CircleAvatar(
+                                          backgroundImage: NetworkImage(warning['image'] ?? 'https://i.pravatar.cc/150'),
+                                          radius: 28,
+                                        ),
+                                        const SizedBox(width: 16),
+
+                                        // النصوص
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              // اسم + تاريخ
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    warning['name'] ?? 'غير معروف',
+                                                    style: const TextStyle(
+                                                      fontSize: 17,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.black87,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    warning['date'] != null && warning['date']!.toString().isNotEmpty
+                                                        ? warning['date']!.toString().substring(0, 10)
+                                                        : '',
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      color: Colors.grey.shade600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 6),
+
+                                              // نص التحذير
+                                              Text(
+                                                warning['warning'] ?? '',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Colors.grey.shade800,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+
+                          const SizedBox(height: 10),
+                          FadeTransition(
+                            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                              CurvedAnimation(
+                                parent: _animationController,
+                                curve: const Interval(0.8, 1.0, curve: Curves.easeIn),
                               ),
                             ),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Center(
+                                child: TextButton.icon(
+                                  icon: Icon(Icons.add, color: Colors.amber.shade600),
+                                  label: Text(
+                                    'إضافة تحذير جديد',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.amber.shade600,
+                                    ),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  ),
+                                  onPressed: () {
+                                    _showAddWarningDialog(Get.context!);
+                                  },
+                                ),
+                              ),
                             ),
-                            onPressed: () {
-                              _showAddWarningDialog(Get.context!);
-                            },
                           ),
-                        ),
-                      ),
-                    ),
+                        ],
+                      );
+                    }),
                   ],
-                )),
+                ),
               ),
             ],
           ),
