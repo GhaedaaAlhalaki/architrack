@@ -13,8 +13,8 @@ class InternalSpecsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text(
-          'المواصفات الداخلية',
+        title: Text(
+          'internal specifications'.tr,
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: Colors.white),
         ),
         centerTitle: true,
@@ -34,7 +34,7 @@ class InternalSpecsPage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         if (controller.categories.isEmpty) {
-          return const Center(child: Text('لا توجد بيانات مواصفات لعرضها.'));
+          return  Center(child: Text('there is no data to display'.tr));
         }
 
         return SingleChildScrollView(
@@ -106,7 +106,7 @@ class InternalSpecsPage extends StatelessWidget {
             controller.navigateToPricingPage();
           },
           icon: const Icon(Icons.arrow_forward_ios, size: 20),
-          label: const Text('التالي', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          label:  Text('next'.tr, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
     );
   }
@@ -245,8 +245,8 @@ class InternalSpecsPage extends StatelessWidget {
         );
       }).toList(),
       hint: item.options.isEmpty
-          ? const Text('لا توجد خيارات متاحة', style: TextStyle(color: Colors.grey))
-          : const Text('اختر خيارًا', style: TextStyle(color: Colors.grey)),
+          ?  Text('no options'.tr, style: TextStyle(color: Colors.grey))
+          :  Text('choose an option'.tr, style: TextStyle(color: Colors.grey)),
       isExpanded: true,
       menuMaxHeight: Get.height * 0.4,
     ));

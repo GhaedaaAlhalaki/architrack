@@ -1,33 +1,111 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../services/api_service.dart';
+
+
 class ModelDetailsController extends GetxController {
 
-  var modelName = 'فيلا الراحة العصرية'.obs;
-  var modelDescription = 'تصميم يجمع بين البساطة والفخامة مع إضاءة طبيعية ممتازة.'.obs;
-  var modelImages = [
-    'assets/mol.jpg',
-    'assets/sala.jpg',
-    'assets/sala.jpg',
-  ].obs;
+  final ApiService _apiService = Get.find<ApiService>();
 
+  var modelName = ''.obs;
+  var modelDescription = ''.obs;
+  var modelImages = <String>[].obs;
+  var specifications = <String, String>{}.obs;
 
-  var specifications = {
-    'المساحة': '350 متر مربع',
-    'عدد الأدوار': 'دورين',
-    'غرف النوم': '4',
-    'دورات المياه': '5',
-    'نوع الواجهة': 'مودرن',
-    'وجود مسبح': 'نعم',
-    'وجود حديقة': 'نعم',
-  }.obs;
+  var isLoading = false.obs;
+  var errorMessage = ''.obs;
+  var isOrdering = false.obs; // حالة جديدة للتحميل عند الطلب
 
-  void orderModel() {
-    Get.snackbar(
-      'تم طلب النموذج',
-      'سيتم التواصل معك بخصوص تفاصيل طلبك.',
-      backgroundColor: Colors.amber.shade200,
-      colorText: Colors.black87,
-    );
+  int? modelId; // متغير لتخزين معرف النموذج
+
+  @override
+  void onInit() {
+    super.onInit();
+    var args = Get.arguments;
+    if (args is Map && args.containsKey('id')) {
+      var id = args['id'];
+      if (id is int) {
+        modelId = id;
+        fetchModelDetails(modelId!);
+      } else {
+        errorMessage.value = 'معرف النموذج غير صالح.';
+      }
+    } else {
+      errorMessage.value = 'معرف النموذج مفقود.';
+    }
+  }
+
+  // دالة جلب التفاصيل (كما هي)
+  Future<void> fetchModelDetails(int id) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+      final response = await _apiService.get('/available-models/$id');
+      if (response['success'] == true && response['data'] != null) {
+        final data = response['data'];
+        modelName.value = data['name'] ?? 'اسم النموذج غير متوفر';
+        modelDescription.value = data['description'] ?? 'لا يوجد وصف متاح.';
+        if (data['images'] is List) {
+          modelImages.value = data['images'].map((imagePath) => 'https://brre1234-001-site1.qtempurl.com/' + imagePath).toList().cast<String>();
+        } else {
+          modelImages.value = [];
+        }
+        Map<String, String> fetchedSpecs = {};
+        if (data['buildingSpecifications'] is List) {
+          for (var spec in data['buildingSpecifications']) {
+            if (spec['name_ar'] != null && spec['value'] != null) {
+              fetchedSpecs[spec['name_ar']] = spec['value'];
+            }
+          }
+        }
+        specifications.value = fetchedSpecs;
+      } else {
+        errorMessage.value = response['message'] ?? 'فشل في تحميل تفاصيل النموذج.';
+      }
+    } catch (e) {
+      errorMessage.value = 'حدث خطأ. يرجى المحاولة مرة أخرى لاحقاً.';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // الدالة الجديدة لطلب النموذج
+  Future<void> orderModel() async {
+    if (modelId == null) {
+      Get.snackbar('خطأ', 'لا يمكن إرسال الطلب. معرف النموذج غير موجود.',
+          backgroundColor: Colors.red.shade200, colorText: Colors.black);
+      return;
+    }
+
+    try {
+      isOrdering.value = true; // تفعيل حالة التحميل للطلب
+      final response = await _apiService.post('/available-models/request/$modelId', {});
+
+      if (response['success'] == true) {
+        Get.snackbar(
+          'تم طلب النموذج',
+          response['message'] ?? 'سيتم التواصل معك بخصوص تفاصيل طلبك.',
+          backgroundColor: Colors.green.shade200,
+          colorText: Colors.black,
+        );
+      } else {
+        Get.snackbar(
+          'فشل الطلب',
+          response['message'] ?? 'حدث خطأ أثناء إرسال طلبك. يرجى المحاولة مرة أخرى.',
+          backgroundColor: Colors.red.shade200,
+          colorText: Colors.black,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'خطأ في الاتصال',
+        'لا يمكن التواصل مع الخادم. يرجى التحقق من اتصالك بالإنترنت.',
+        backgroundColor: Colors.red.shade200,
+        colorText: Colors.black,
+      );
+    } finally {
+      isOrdering.value = false; // إيقاف حالة التحميل
+    }
   }
 }

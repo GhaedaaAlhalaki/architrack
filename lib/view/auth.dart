@@ -58,9 +58,9 @@ class _AuthViewState extends State<AuthView> with SingleTickerProviderStateMixin
                   indicatorSize: TabBarIndicatorSize.tab,
                   labelColor: Colors.amberAccent,
                   unselectedLabelColor: Colors.grey,
-                  tabs: const [
-                    Tab(text: 'SIGN UP'),
-                    Tab(text: 'SIGN IN'),
+                  tabs:  [
+                    Tab(text: 'SIGN UP'.tr),
+                    Tab(text: 'SIGN IN'.tr),
                   ],
                 )),
             Expanded(

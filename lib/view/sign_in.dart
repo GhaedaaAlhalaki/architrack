@@ -54,14 +54,14 @@ class _SignInPageState extends State<SignInPage> {
                 const SizedBox(height: 10),
 
                 TextFieldWidget(
-                  text: 'Email',
+                  text: 'Email'.tr,
                   controller: emailController,
                   fieldType: 'email',
                   icon: const Icon(Icons.email),
                 ),
 
                 Obx(() => TextFieldWidget(
-                      text: 'Password',
+                      text: 'Password'.tr,
                       controller: passwordController,
                       obscureText: !isPasswordVisible.value,
                       fieldType: 'password',
@@ -88,14 +88,14 @@ class _SignInPageState extends State<SignInPage> {
                           fillColor:
                               MaterialStateProperty.all(Colors.amber[600]),
                         ),
-                        const Text('Remember me'),
+                         Text('Remember me'),
                         const Spacer(),
                         GestureDetector(
                           onTap: () {
                             Get.to(EmailSentScreen());
                           },
                           child: Text(
-                            'Forgot password?',
+                            'Forgot password?'.tr,
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.amber[600],
@@ -111,7 +111,7 @@ class _SignInPageState extends State<SignInPage> {
                 Obx(() => authController.isLoading.value
                     ? const Center(child: CircularProgressIndicator())
                     : ButtonWidget(
-                        text: 'Sign In',
+                        text: 'SIGN IN'.tr,
                         onTap: onLogin,
                         backgroundColor: Colors.amber[600],
                         icon: const Icon(Icons.login, color: Colors.white),

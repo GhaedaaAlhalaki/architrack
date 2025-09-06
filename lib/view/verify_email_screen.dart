@@ -64,8 +64,8 @@ if (args != null && args is Map<String, dynamic>) {
                 backgroundImage: AssetImage('assets/img5.jpg'),
               ),
               const SizedBox(height: 40),
-              const Text(
-                'Verify your email',
+               Text(
+                'Verify your email'.tr,
                 style: TextStyle(
                   color: Color.fromARGB(255, 133, 105, 145),
                   fontSize: 24,
@@ -74,7 +74,7 @@ if (args != null && args is Map<String, dynamic>) {
               ),
               const SizedBox(height: 10),
               Text(
-                'Enter the 6-digit code sent to $email',
+                'Enter the 6-digit code sent to $email'.tr,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Color.fromARGB(255, 126, 125, 125),
@@ -132,7 +132,7 @@ onPressed: () {
                   backgroundColor: const Color(0xFFFFC107),
                   fixedSize: const Size(200, 40),
                 ),
-                child: const Text('Verify', style: TextStyle(color: Colors.white)),
+                child:  Text('Verify'.tr, style: TextStyle(color: Colors.white)),
               ),
               const SizedBox(height: 20),
               TextButton(
@@ -140,8 +140,8 @@ onPressed: () {
                  Get.to(() => ResetPasswordScreen(), arguments: {'email': email});
 
                 },
-                child: const Text(
-                  'Resend Code',
+                child:  Text(
+                  'Resend Code'.tr,
                   style: TextStyle(
                     color: Color.fromARGB(255, 133, 105, 145),
                     decoration: TextDecoration.underline,

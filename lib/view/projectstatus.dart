@@ -19,7 +19,7 @@ class ProjectTimelinePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('الخط الزمني للمشروع'),
+        title:  Text('time line'.tr),
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
       ),
@@ -149,7 +149,7 @@ class ProjectTimelinePage extends StatelessWidget {
                                   }).toList(),
                                 )
                               else
-                                const Text("لا يوجد ملفات",
+                                 Text('no files'.tr,
                                     style: TextStyle(
                                         fontSize: 13, color: Colors.grey)),
 
@@ -159,7 +159,7 @@ class ProjectTimelinePage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     ButtonWidget(
-                                      text: "تشطيب المرحلة",
+                                      text: 'finishing'.tr,
                                       onTap: () =>
                                           controller.completePhase(index),
                                       backgroundColor: Colors.amber[600]!,

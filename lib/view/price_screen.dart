@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controller/controller_Pricedatelisbuild.dart';
+import 'HomePage.dart';
 import 'external_details.dart';
 import 'internal_details.dart';
 import 'Projects.dart';
@@ -182,7 +183,7 @@ class PriceScreen extends StatelessWidget {
                   ),
                   onPressed: () {
                     controller.submitAllSpecificationsToBackend();
-                    Get.to(() => ProjectsPage());
+                    Get.offAll(() => HomePage());
                   },
                   child: const Center(
                     child: Text(
