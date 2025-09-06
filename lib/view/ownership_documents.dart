@@ -15,9 +15,10 @@ class OwnershipDocumentsView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFFFC107),
         title: Text(
-          ' $projectId',
+          'إرسال ثبوتيات الملكية',
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold,color: Colors.white),
         ),
+        foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 16),
@@ -25,8 +26,8 @@ class OwnershipDocumentsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-               Text(
-                 'please raise documents \n to prove the property ownership'.tr,
+              const Text(
+                "يرجى رفع المستندات التالية لإثبات ملكية العقار:",
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 18,
@@ -37,15 +38,23 @@ class OwnershipDocumentsView extends StatelessWidget {
               ...controller.documents.entries.map((entry) {
                 return Obx(() {
                   final filePath = entry.value.value;
+                  final uploading = controller.isUploading[entry.key]?.value ?? false;
+
                   return Card(
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     child: ListTile(
                       title: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(
-                        filePath != null ? filePath.split('/').last : 'the attachment has not been attached'.tr,
+                        filePath != null ? filePath.split('/').last : 'لم يتم الإرفاق',
                         style: TextStyle(color: filePath != null ? Colors.green : Colors.red),
                       ),
-                      trailing: IconButton(
+                      trailing: uploading
+                          ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                          : IconButton(
                         icon: const Icon(Icons.attach_file, color: Colors.amber),
                         onPressed: () => controller.pickDocument(entry.key),
                       ),
@@ -53,24 +62,29 @@ class OwnershipDocumentsView extends StatelessWidget {
                   );
                 });
               }).toList(),
+
+
               const SizedBox(height: 26),
               ElevatedButton(
                 onPressed: () async {
                   await controller.sendDocuments(projectId);
                   Get.to(() => ContractSignView(),
                     transition: Transition.fade,
-                    duration: const Duration(milliseconds: 1000),);
+                    duration: const Duration(milliseconds: 1000),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFC107),
+                  backgroundColor: const Color(0xFFFFC107), // لون الخلفية
+                  foregroundColor: Colors.white, // لون النص
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child:  Text('send documents'.tr),
+                child: const Text("إرسال المستندات"),
               ),
+
             ],
           ),
         ),

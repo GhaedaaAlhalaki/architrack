@@ -108,14 +108,26 @@ class _SignInPageState extends State<SignInPage> {
 
                 const SizedBox(height: 20),
 
-                Obx(() => authController.isLoading.value
-                    ? const Center(child: CircularProgressIndicator())
-                    : ButtonWidget(
-                        text: 'SIGN IN'.tr,
-                        onTap: onLogin,
-                        backgroundColor: Colors.amber[600],
-                        icon: const Icon(Icons.login, color: Colors.white),
-                      )),
+                Obx(() {
+                  return authController.isLoading.value
+                      ? SizedBox(
+                    height: 50, // نفس ارتفاع الزر
+                    width: double.infinity,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: Colors.amber, // اللون الذي تريده
+                        strokeWidth: 3, // سمك الدائرة
+                      ),
+                    ),
+                  )
+                      : ButtonWidget(
+                    text: 'SIGN IN'.tr,
+                    onTap: onLogin,
+                    backgroundColor: Colors.amber[600],
+                    icon: const Icon(Icons.login, color: Colors.white),
+                  );
+                })
+
               ],
             ),
           ),

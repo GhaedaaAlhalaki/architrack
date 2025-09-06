@@ -109,7 +109,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 const SizedBox(height: 20),
 
                 Obx(() => authController.isLoading.value
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child:CircularProgressIndicator(color: Colors.amber))
                     : ButtonWidget(
                         text:'SIGN UP'.tr,
                         onTap: onRegister,

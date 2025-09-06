@@ -17,7 +17,8 @@ class ModelDetailsView extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+              child: CircularProgressIndicator(color: Colors.amber));
         } else if (controller.errorMessage.isNotEmpty) {
           return Center(
             child: Padding(

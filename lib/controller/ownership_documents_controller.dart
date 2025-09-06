@@ -6,7 +6,14 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 
-import '../services/api_service.dart'; 
+import '../services/api_service.dart';
+
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/api_service.dart';
 
 class OwnershipDocumentsController extends GetxController {
   final documents = {
@@ -15,8 +22,16 @@ class OwnershipDocumentsController extends GetxController {
     'مستند إضافي': RxnString(),
   };
 
+  // متغير لتتبع حالة التحميل لكل ملف
+  final isUploading = {
+    'صك الملكية': false.obs,
+    'صورة الهوية': false.obs,
+    'مستند إضافي': false.obs,
+  };
+
   final ApiService _apiService = ApiService();
 
+  // اختيار الملف
   Future<void> pickDocument(String title) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -30,9 +45,8 @@ class OwnershipDocumentsController extends GetxController {
     }
   }
 
-  Future<Map<String, String>> _buildHeaders({
-    bool authRequired = false,
-  }) async {
+  // بناء الهيدر (Headers)
+  Future<Map<String, String>> _buildHeaders({bool authRequired = false}) async {
     Map<String, String> headers = {
       "Accept": "application/json",
     };
@@ -49,6 +63,43 @@ class OwnershipDocumentsController extends GetxController {
     return headers;
   }
 
+  // رفع ملف واحد
+  Future<void> _uploadSingleDocument(String title, String filePath, int projectId) async {
+    String fileType;
+    if (title == 'صك الملكية') {
+      fileType = 'deed';
+    } else if (title == 'صورة الهوية') {
+      fileType = 'personal_id';
+    } else {
+      fileType = 'other';
+    }
+
+    Uri uri = Uri.parse('${_apiService.baseUrl}/projects/$projectId/files');
+    var request = http.MultipartRequest('POST', uri);
+
+    final headers = await _buildHeaders(authRequired: true);
+    request.headers.addAll(headers);
+
+    File file = File(filePath);
+    request.files.add(await http.MultipartFile.fromPath(
+      'file',
+      file.path,
+      filename: file.path.split('/').last,
+    ));
+
+    request.fields['type'] = fileType;
+    request.fields['description'] = title;
+
+    var response = await request.send();
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      print('✅ تم رفع $title بنجاح.');
+    } else {
+      var responseBody = await response.stream.bytesToString();
+      throw Exception('فشل في رفع $title. رمز الحالة: ${response.statusCode}, الرد: $responseBody');
+    }
+  }
+
+  // رفع جميع الملفات
   Future<void> sendDocuments(int projectId) async {
     bool hasSelectedDocuments = documents.values.any((doc) => doc.value != null);
     if (!hasSelectedDocuments) {
@@ -62,43 +113,16 @@ class OwnershipDocumentsController extends GetxController {
           String title = entry.key;
           String filePath = entry.value.value!;
 
-         
-          String fileType;
-          if (title == 'صك الملكية') {
-            fileType = 'deed';
-          } else if (title == 'صورة الهوية') {
-            fileType = 'personal_id';
-          } else {
-            fileType = 'other';
-          }
+          // تفعيل الـ Loader
+          isUploading[title]?.value = true;
 
-         
-          Uri uri = Uri.parse('${_apiService.baseUrl}/projects/$projectId/files');
-          
-          var request = http.MultipartRequest('POST', uri);
-
-          final headers = await _buildHeaders(authRequired: true);
-          request.headers.addAll(headers);
-
-          File file = File(filePath);
-          request.files.add(await http.MultipartFile.fromPath(
-            'file', 
-            file.path,
-            filename: file.path.split('/').last,
-          ));
-  
-          request.fields['type'] = fileType;
-          request.fields['description'] = title;
-
-          var response = await request.send();
-          var responseBody = await response.stream.bytesToString();
-          
-          if (response.statusCode >= 200 && response.statusCode < 300) {
-            print('✅ تم رفع $title بنجاح.');
-          } else if (response.statusCode == 401) {
-            throw Exception('غير مصرح: انتهت صلاحية الجلسة أو الرمز غير صالح.');
-          } else {
-            throw Exception('فشل في رفع $title. رمز الحالة: ${response.statusCode}, الرد: $responseBody');
+          try {
+            await _uploadSingleDocument(title, filePath, projectId);
+          } catch (e) {
+            Get.snackbar("خطأ", "فشل في رفع $title: $e");
+          } finally {
+            // إيقاف الـ Loader بعد الانتهاء
+            isUploading[title]?.value = false;
           }
         }
       }

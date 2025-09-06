@@ -148,7 +148,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     Expanded(
     child: Obx(() {
     if (controller.displayedProjects.isEmpty) {
-    return Center(child: CircularProgressIndicator()); // عرض مؤشر تحميل
+    return Center(child:CircularProgressIndicator(color: Colors.amber));
     }
     return PageView.builder(
     controller: controller.pageController,
@@ -552,7 +552,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   children: [
                     Obx(() {
                       if (controller.isLoading.value) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(
+                            child: CircularProgressIndicator(color: Colors.amber));
                       }
                       if (controller.hasError.value) {
                         return Center(child: Text(controller.errorMessage.value, style: TextStyle(color: Colors.red)));
