@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../controller/ownership_documents_controller.dart';
 import 'contract_sign_view.dart';
 
@@ -63,19 +62,19 @@ class OwnershipDocumentsView extends StatelessWidget {
                 });
               }).toList(),
 
-
               const SizedBox(height: 26),
               ElevatedButton(
                 onPressed: () async {
                   await controller.sendDocuments(projectId);
-                  Get.to(() => ContractSignView(),
+                  // ✅ تمرير projectId عند الانتقال إلى الواجهة التالية
+                  Get.to(() => ContractSignView(projectId: projectId),
                     transition: Transition.fade,
                     duration: const Duration(milliseconds: 1000),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFC107), // لون الخلفية
-                  foregroundColor: Colors.white, // لون النص
+                  backgroundColor: const Color(0xFFFFC107),
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   shape: RoundedRectangleBorder(
@@ -84,7 +83,6 @@ class OwnershipDocumentsView extends StatelessWidget {
                 ),
                 child: const Text("إرسال المستندات"),
               ),
-
             ],
           ),
         ),

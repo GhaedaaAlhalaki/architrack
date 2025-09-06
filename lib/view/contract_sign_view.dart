@@ -4,11 +4,16 @@ import 'package:get/get.dart';
 import 'package:signature/signature.dart';
 
 class ContractSignView extends StatelessWidget {
-  final controller = Get.put(ContractSignController());
+  final int projectId;
+
+  ContractSignView({Key? key, required this.projectId}) : super(key: key);
+
   final Color mainColor = Color(0xFFFFC107);
 
   @override
   Widget build(BuildContext context) {
+
+    final controller = Get.put(ContractSignController(projectId: projectId));
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
@@ -23,7 +28,6 @@ class ContractSignView extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // ✅ الجدول يأخذ كل المساحة الممكنة ويمكن تمريره إذا لم تكفِ المساحة
             Expanded(
               child: SingleChildScrollView(
                 child: Table(
@@ -54,37 +58,37 @@ class ContractSignView extends StatelessWidget {
                     ),
                     TableRow(
                       children: [
-                        infoCell("اسم الزبون", controller.clientName.value),
-                        infoCell("اسم الشركة", controller.companyName.value),
+                        infoCell("اسم الزبون", controller.clientName),
+                        infoCell("اسم الشركة", controller.companyName),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("مكان الإقامة", controller.clientLocation.value),
-                        infoCell("مكان التواجد", controller.companyLocation.value),
+                        infoCell("مكان الإقامة", controller.clientLocation),
+                        infoCell("مكان التواجد", controller.companyLocation),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("رقم الهاتف", controller.clientPhone.value),
-                        infoCell("رقم الهاتف", controller.companyPhone.value),
+                        infoCell("رقم الهاتف", controller.clientPhone),
+                        infoCell("رقم الهاتف", controller.companyPhone),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("موقع العقار", controller.propertyLocation.value),
+                        infoCell("موقع العقار", controller.propertyLocation),
                         SizedBox.shrink(),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("نوع البناء", controller.propertyType.value),
+                        infoCell("نوع البناء", controller.propertyType),
                         SizedBox.shrink(),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("مساحة العقار", controller.propertyArea.value),
+                        infoCell("مساحة العقار", controller.propertyArea),
                         SizedBox.shrink(),
                       ],
                     ),
@@ -92,66 +96,63 @@ class ContractSignView extends StatelessWidget {
                 ),
               ),
             ),
-
-            SizedBox(height: 12),
-
-            // ✅ Checkbox الموافقة
-            Obx(() {
-              return CheckboxListTile(
-                value: controller.agreed.value,
-                onChanged: (v) => controller.agreed.value = v ?? false,
-                title: Text(
-                  "أقر بأنني قرأت وفهمت بنود العقد",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            Row(
+              children: [
+                Obx(
+                      () => Checkbox(
+                    value: controller.agreed.value,
+                    onChanged: (bool? newValue) {
+                      controller.agreed.value = newValue!;
+                    },
+                    activeColor: mainColor,
+                  ),
                 ),
-                activeColor: mainColor,
-                controlAffinity: ListTileControlAffinity.leading,
-              );
-            }),
-
-            SizedBox(height: 12),
-
-            // ✅ مربع التوقيع
+                Text("أوافق على جميع بنود العقد أعلاه"),
+              ],
+            ),
+            SizedBox(height: 20),
             Container(
-              height: 120, // ارتفاع مناسب لجميع الشاشات
-              width: double.infinity,
+              height: 150,
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.black87, width: 1.5),
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.grey.shade400),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: Signature(
-                controller: controller.signatureController,
-                backgroundColor: Colors.white,
+              child: Stack(
+                children: [
+                  Signature(
+                    controller: controller.signatureController,
+                    backgroundColor: Colors.white,
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: IconButton(
+                      icon: Icon(Icons.clear, color: Colors.red),
+                      onPressed: () {
+                        controller.clearSignature();
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
-
-            SizedBox(height: 12),
-
-            // ✅ الأزرار
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton(
-                  onPressed: controller.clearSignature,
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.black87,
+            SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: controller.submitContract,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: mainColor,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text("إعادة التوقيع"),
                 ),
-                Obx(() {
-                  return ElevatedButton(
-                    onPressed: controller.agreed.value
-                        ? controller.submitContract
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: mainColor,
-                      foregroundColor: Colors.black,
-                    ),
-                    child: Text("توقيع العقد"),
-                  );
-                }),
-              ],
+                child: Text(
+                  "تأكيد وتوقيع",
+                  style: TextStyle(fontSize: 18, color: Colors.white),
+                ),
+              ),
             ),
           ],
         ),
@@ -159,11 +160,10 @@ class ContractSignView extends StatelessWidget {
     );
   }
 
-  /// Widget مساعد لإنشاء خلية بيانات في الجدول
-  Widget infoCell(String label, String value) {
+  Widget infoCell(String label, RxString value) {
     return Padding(
       padding: const EdgeInsets.all(8),
-      child: Column(
+      child: Obx(() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -172,11 +172,11 @@ class ContractSignView extends StatelessWidget {
           ),
           SizedBox(height: 2),
           Text(
-            value,
+            value.value,
             style: TextStyle(color: Colors.black87),
           ),
         ],
-      ),
+      )),
     );
   }
 }

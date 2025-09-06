@@ -26,6 +26,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   void initState() {
     super.initState();
 
+    // تحديث الأنيميشن عند تغير المشاريع
     ever(controller.projects, (_) {
       _initAnimations();
     });
@@ -36,11 +37,17 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   }
 
   void _initAnimations() {
-    _disposeAnimations();
+    // حذف أي AnimationControllers قديمة
+    for (var c in _controllers) {
+      try {
+        c.dispose();
+      } catch (_) {}
+    }
 
     _controllers = [];
     _slideAnimations = [];
     _fadeAnimations = [];
+
     final projects = controller.filteredProjects;
 
     for (int i = 0; i < projects.length; i++) {
@@ -70,22 +77,18 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       _fadeAnimations.add(fadeAnimation);
 
       Future.delayed(Duration(milliseconds: 50 * i), () {
-        if (mounted) {
-          animationController.forward();
-        }
+        if (mounted) animationController.forward();
       });
-    }
-  }
-
-  void _disposeAnimations() {
-    for (var animationController in _controllers) {
-      animationController.dispose();
     }
   }
 
   @override
   void dispose() {
-    _disposeAnimations();
+    for (var c in _controllers) {
+      try {
+        c.dispose();
+      } catch (_) {}
+    }
     super.dispose();
   }
 
@@ -93,72 +96,79 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
-      body: CustomScrollView(
-        slivers: [
-          _buildCustomSliverAppBar(),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Column(
-                children: [
-                  TextField(
-                    onChanged: controller.updateSearch,
-                    decoration: InputDecoration(
-                      hintText: 'find your project'.tr,
-                      prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: BorderSide(color: Colors.amber.shade700, width: 2),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await controller.fetchProjects();
+          _initAnimations();
+        },
+        child: CustomScrollView(
+          slivers: [
+            _buildCustomSliverAppBar(),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Column(
+                  children: [
+                    TextField(
+                      onChanged: controller.updateSearch,
+                      decoration: InputDecoration(
+                        hintText: 'find your project'.tr,
+                        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide(color: Colors.amber.shade700, width: 2),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  _buildFilterChips(),
-                ],
+                    const SizedBox(height: 10),
+                    _buildFilterChips(),
+                  ],
+                ),
               ),
             ),
-          ),
-          Obx(() {
-            final filtered = controller.filteredProjects;
-            if (filtered.isEmpty) {
-              return  SliverFillRemaining(
-                child: Center(child: Text('there are no matching projects'.tr, style: TextStyle(fontSize: 18))),
+            Obx(() {
+              final filtered = controller.filteredProjects;
+              if (filtered.isEmpty) {
+                return SliverFillRemaining(
+                  child: Center(
+                    child: Text('there are no matching projects'.tr, style: const TextStyle(fontSize: 18)),
+                  ),
+                );
+              }
+
+              // منع الوصول لIndex أكبر من طول القوائم
+              final itemCount = filtered.length < _controllers.length ? filtered.length : _controllers.length;
+
+              return SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    if (index >= _controllers.length) return const SizedBox();
+                    return AnimatedBuilder(
+                      animation: _controllers[index],
+                      builder: (context, child) {
+                        return SlideTransition(
+                          position: _slideAnimations[index],
+                          child: FadeTransition(
+                            opacity: _fadeAnimations[index],
+                            child: _buildProjectCard(filtered[index]),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  childCount: filtered.length,
+                ),
               );
-            }
-
-            if (_controllers.length != filtered.length) {
-              _initAnimations();
-              return SliverToBoxAdapter(child: Container());
-            }
-
-            return SliverList(
-              delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                  return AnimatedBuilder(
-                    animation: _controllers[index],
-                    builder: (context, child) {
-                      return SlideTransition(
-                        position: _slideAnimations[index],
-                        child: FadeTransition(
-                          opacity: _fadeAnimations[index],
-                          child: _buildProjectCard(filtered[index]),
-                        ),
-                      );
-                    },
-                  );
-                },
-                childCount: filtered.length,
-              ),
-            );
-          }),
-        ],
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -169,9 +179,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       expandedHeight: 60,
       collapsedHeight: kToolbarHeight,
       backgroundColor: Colors.amber[600],
-      title:  Text(
+      title: Text(
         'projects'.tr,
-        style: TextStyle(color: Colors.white),
+        style: const TextStyle(color: Colors.white),
       ),
       centerTitle: true,
     );
@@ -228,10 +238,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     return InkWell(
       onTap: () {
         Get.to(
-              () => DetailsScreen(
-            projectStatus: project.status,
-            projectId: project.id,
-          ),
+              () => DetailsScreen(projectStatus: project.status, projectId: project.id),
           transition: Transition.fade,
           duration: const Duration(milliseconds: 500),
         );
@@ -258,40 +265,20 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ======= العنوان والأيقونة =======
             Row(
               children: [
                 Expanded(
                   child: Text(
                     project.name,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.brown,
-                    ),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.brown),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (project.status == 'in_progress')
-                  RotationTransition(
-                    turns: AlwaysStoppedAnimation(DateTime.now().millisecond / 1000),
-                    child: Icon(
-                      statusIconData,
-                      color: statusIconColor,
-                      size: 28,
-                    ),
-                  )
-                else
-                  Icon(
-                    statusIconData,
-                    color: statusIconColor,
-                    size: 28,
-                  ),
+                Icon(statusIconData, color: statusIconColor, size: 28),
               ],
             ),
             const Divider(height: 20, color: Colors.brown),
-            // ======= المعلومات الأساسية =======
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -301,19 +288,14 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
               ],
             ),
             const Divider(height: 20, color: Colors.brown),
-            // ======= التواريخ =======
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildDateText('application date'.tr, project.appliedAt),
-                _buildDateText(
-                  project.endAt != null ? 'date completion'.tr : 'انتهاء متوقع',
-                  project.endAt,
-                ),
+                _buildDateText(project.endAt != null ? 'date completion'.tr : 'انتهاء متوقع', project.endAt),
               ],
             ),
             const SizedBox(height: 16),
-            // ======= زر الدفع =======
             Align(
               alignment: Alignment.centerRight,
               child: ButtonWidget(
@@ -344,15 +326,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54),
-        ),
+        Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54)),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.brown),
-        ),
+        Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.brown)),
       ],
     );
   }
@@ -361,20 +337,14 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black54),
-        ),
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black54)),
         if (dateString != null)
-          Text(
-            DateFormat('dd MMM yyyy').format(DateTime.parse(dateString)),
-            style: const TextStyle(color: Colors.brown, fontWeight: FontWeight.w500, fontSize: 14),
-          ),
+          Text(DateFormat('dd MMM yyyy').format(DateTime.parse(dateString)),
+              style: const TextStyle(color: Colors.brown, fontWeight: FontWeight.w500, fontSize: 14)),
       ],
     );
   }
 
-  // ======= Helpers =======
   IconData _getStatusIcon(String status) {
     switch (status) {
       case 'pending':
