@@ -26,6 +26,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
   final HomeController controller = Get.put(HomeController());
+  final ProfileController profileController = Get.put(ProfileController());
   late AnimationController _animationController;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
@@ -125,7 +126,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'search'.tr,
+                    hintText: 'ابحث ...',
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
                     filled: true,
                     fillColor: Colors.white,
@@ -145,7 +146,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   ),
                 ),
               ),
-    SizedBox(
+
+SizedBox(
     height: 220,
     child: Column(
     children: [
@@ -232,7 +234,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     ),),);}),),],),
     ),),),),);},);},
     );}),), ],),),
-              const SizedBox(height: 15),
+             
+const SizedBox(height: 15),
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -316,7 +319,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                       ),
                                     ),
                                     Positioned(
-                                      bottom: 0,
+
+
+bottom: 0,
                                       left: 0,
                                       right: 0,
                                       child: Container(
@@ -373,7 +378,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'start your journey with us'.tr,
+                          'ابدأ رحلتك معنا',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -428,7 +433,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'request to consult'.tr,
+                                    'طلب استشارة',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -483,7 +488,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'submit a construction application'.tr,
+                                    'تقديم طلب بناء',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -502,7 +507,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 ),
               ),
 
-              const SizedBox(height: 15),
+
+const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ExpansionTile(
@@ -572,7 +578,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                             Map<String, dynamic> warning = entry.value;
                             double delay = index * 0.1;
 
-                            return SlideTransition(
+
+return SlideTransition(
                               position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
                                 CurvedAnimation(
                                   parent: _animationController,
@@ -634,7 +641,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                               ),
                                               const SizedBox(height: 6),
 
-                                              // نص التحذير
+
+// نص التحذير
                                               Text(
                                                 warning['warning'] ?? '',
                                                 style: TextStyle(
@@ -802,66 +810,103 @@ class _AnimatedAppBar extends StatelessWidget {
 ),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: SlideTransition(
-              position: slideAnimation,
-              child: FadeTransition(
-                opacity: fadeAnimation,
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        Get.to(() => ProfilePage(),
-                            transition: Transition.fadeIn,
-                            duration: const Duration(milliseconds: 1000));
-                      },
-                      child: const Hero(
-                        tag: 'profile-pic',
-                        child: CircleAvatar(
-                          backgroundImage:
-                          NetworkImage('https://i.pravatar.cc/150?img=3'),
-                          radius: 22,
+          bottom: false,
+          child: SlideTransition(
+            position: slideAnimation,
+            child: FadeTransition(
+              opacity: fadeAnimation,
+              child: Row(
+                children: [
+                  // صورة المستخدم صغيرة وناعمة
+                  GestureDetector(
+                    onTap: () => Get.to(
+                      () => ProfilePage(),
+                      transition: Transition.fadeIn,
+                      duration: const Duration(milliseconds: 300),
+                    ),
+                    child: Hero(
+                      tag: 'profile-pic',
+                      child: Obx(() {
+                        return CircleAvatar(
+                          radius: 20,
+                          backgroundImage: profileController.profileImage.value != null
+                              ? FileImage(profileController.profileImage.value!) as ImageProvider
+                              : const NetworkImage('https://i.pravatar.cc/150?img=3'),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+
+                  // اسم المستخدم مختصر ونظيف
+                  Expanded(
+                    child: Obx(() => Text(
+                          profileController.name.value.isNotEmpty
+                              ? profileController.name.value
+                              : 'Lubaba aldbeis',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        )),
+                  ),
+
+                  // أيقونات الإجراءات Fade Smooth
+                  FadeTransition(
+                    opacity: iconsFadeAnimation,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.phone, color: Colors.white, size: 30),
+                          onPressed: () async {
+                            final Uri phoneUri = Uri(scheme: 'tel', path: '0962058472');
+                            if (await canLaunchUrl(phoneUri)) await launchUrl(phoneUri);
+                          },
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text(
-                      'Lubaba aldbeis',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                    const Spacer(),
-                    FadeTransition(
-                      opacity: iconsFadeAnimation,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.phone, color: Colors.white),
-                            onPressed: () async {
-                              final Uri phoneUri =
-                              Uri(scheme: 'tel', path: '0962058472');
-                              if (await canLaunchUrl(phoneUri)) {
-                                await launchUrl(phoneUri);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('تعذر إجراء الاتصال!')),
+                        Stack(
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.notifications, color: Colors.white, size: 30),
+                              onPressed: () => Get.to(
+                                () => NotificationsPage(),
+                                transition: Transition.rightToLeft,
+                                duration: const Duration(milliseconds: 300),
+                              ),
+                            ),
+                            Positioned(
+                              right: 4,
+                              top: 4,
+                              child: Obx(() {
+                                final notificationController = Get.find<NotificationController>();
+                                final unreadCount = notificationController.notifications
+                                    .where((n) => !n.isRead)
+                                    .length;
+                                if (unreadCount == 0) return const SizedBox();
+                                return Container(
+                                  padding: const EdgeInsets.all(2),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    "$unreadCount",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 );
-                              }
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.notifications, color: Colors.white),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('لديك إشعارات جديدة')),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    )
-                  ],
-                ),
+                              }),
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -870,6 +915,7 @@ class _AnimatedAppBar extends StatelessWidget {
     );
   }
 }
+
 
 
 
