@@ -40,6 +40,6 @@ class SettingsController extends GetxController {
   }
 
   void logout() {
-    Get.to(() => AuthView());
+    Get.offAll(() => AuthView());
   }
 }

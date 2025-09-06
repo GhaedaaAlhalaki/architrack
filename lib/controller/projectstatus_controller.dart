@@ -41,7 +41,7 @@ class ProjectStatusController extends GetxController {
 
           if (item['projectFile'] != null &&
               item['projectFile']['file_url'] != null) {
-            files.add("http://10.224.226.229:8000${item['projectFile']['file_url']}");
+            files.add("https://brre1234-001-site1.qtempurl.com/${item['projectFile']['file_url']}");
           }
 
           loadedPhases.add(PhaseData(

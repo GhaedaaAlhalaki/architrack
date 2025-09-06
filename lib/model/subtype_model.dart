@@ -54,3 +54,53 @@ class PhaseData {
 }
 
 
+class NotificationModel {
+  final int id;
+  final String title;
+  final String body;
+  final bool isRead;
+  final String? createdAt;
+
+  NotificationModel({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.isRead,
+    this.createdAt,
+  });
+
+  factory NotificationModel.fromJson(Map<String, dynamic> json) {
+    return NotificationModel(
+      id: json['id'],
+      title: json['title'] ?? '',
+      body: json['body'] ?? '',
+      isRead: json['isRead'] ?? false,
+      createdAt: json['created_at']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'body': body,
+        'isRead': isRead,
+        'created_at': createdAt,
+      };
+
+  // أضف copyWith هنا
+  NotificationModel copyWith({
+    int? id,
+    String? title,
+    String? body,
+    bool? isRead,
+    String? createdAt,
+  }) {
+    return NotificationModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}

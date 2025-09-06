@@ -15,10 +15,14 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
   late TabController tabController;
   var selectedTabIndex = 1.obs;
 
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
+  // أضف المتغيرات الجديدة
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();   // جديد
+  final TextEditingController addressController = TextEditingController();  // جديد
+  final TextEditingController cityController = TextEditingController();     // جديد
 
   final isLoading = false.obs;
   final isPasswordVisible = false.obs;
@@ -87,6 +91,9 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
     final confirmPassword = confirmPasswordController.text.trim();
+    final mobile = mobileController.text.trim();      // جديد
+    final address = addressController.text.trim();    // جديد
+    final city = cityController.text.trim();          // جديد
 
     if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
       Get.snackbar('Error', 'All fields are required');
@@ -113,24 +120,44 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
           'email': email,
           'password': password,
           'password_confirmation': confirmPassword,
+          'mobile': mobile,
+          'address': address,
+          'city': city,
         },
         authRequired: false,
       );
 
+      print('register response: $response'); // <-- أضف هذا السطر هنا
+
       if (response.containsKey('data') && response['data'].containsKey('token')) {
         final token = response['data']['token'];
+        final userId = response['data']['client']['id'].toString(); 
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('auth_token', token);
+        await prefs.setString('id', userId); 
         apiService.setToken(token);
+
+        print(" Saved id: $userId");
 
         await sendDeviceInfo(token);
 
+        // حفظ معلومات المستخدم
+        await prefs.setString('user_name', nameController.text.trim());
+        await prefs.setString('user_email', emailController.text.trim());
+        await prefs.setString('user_mobile', mobileController.text.trim());
+        await prefs.setString('user_city', cityController.text.trim());
+        await prefs.setString('user_address', addressController.text.trim());
+        // إذا عندك نوع العميل أضفه أيضاً
+        await prefs.setString('user_type', ''); // أو القيمة المطلوبة
+
         Get.snackbar('Success', 'Registered successfully');
+        Get.offAll(() => HomePage());
       } else {
         Get.snackbar('Error', 'Registration failed');
       }
     } catch (e) {
+      print('register error: $e'); // <-- وأضف هذا السطر هنا أيضاً
       Get.snackbar('Error', 'Something went wrong: $e');
     } finally {
       isLoading.value = false;
@@ -160,16 +187,20 @@ class AuthController extends GetxController with GetSingleTickerProviderStateMix
 
       if (response.containsKey('data') && response['data'].containsKey('token')) {
         final token = response['data']['token'];
+         final userId = response['data']['client']['id'].toString(); 
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('auth_token', token);
+         await prefs.setString('id', userId); 
         apiService.setToken(token);
+
+        print(" Saved id: $userId");
 
         await sendDeviceInfo(token);
 
         Get.snackbar('Success', 'Login successful');
        Get.offAll(() => HomePage());
-       //Get.offAll(() => StripePaymentButton());
+       
       } else {
         Get.snackbar('Error', 'Login failed');
       }

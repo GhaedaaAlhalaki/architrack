@@ -16,6 +16,9 @@ class _SignUpPageState extends State<SignUpPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
+  final TextEditingController addressController = TextEditingController(); // جديد
+  final TextEditingController cityController = TextEditingController();    // جديد
 
   final RxBool isPasswordVisible = false.obs;
   final RxBool isConfirmPasswordVisible = false.obs;
@@ -34,6 +37,9 @@ class _SignUpPageState extends State<SignUpPage> {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
+    mobileController.dispose();   // جديد
+    addressController.dispose();  // جديد
+    cityController.dispose();     // جديد
     super.dispose();
   }
 
@@ -41,8 +47,11 @@ class _SignUpPageState extends State<SignUpPage> {
     authController.nameController.text = nameController.text.trim();
     authController.emailController.text = emailController.text.trim();
     authController.passwordController.text = passwordController.text.trim();
-    authController.confirmPasswordController.text =
-        confirmPasswordController.text.trim();
+    authController.confirmPasswordController.text = confirmPasswordController.text.trim();
+    // أضف القيم الجديدة
+    authController.mobileController.text = mobileController.text.trim();
+    authController.addressController.text = addressController.text.trim();
+    authController.cityController.text = cityController.text.trim();
     authController.registerUser();
   }
 
@@ -69,7 +78,6 @@ class _SignUpPageState extends State<SignUpPage> {
                   fieldType: 'email',
                   icon: const Icon(Icons.email),
                 ),
-
                 Obx(() => TextFieldWidget(
                       text: 'Password'.tr,
                       controller: passwordController,
@@ -87,7 +95,6 @@ class _SignUpPageState extends State<SignUpPage> {
                         },
                       ),
                     )),
-
                 Obx(() => TextFieldWidget(
                       text:'Confirm password'.tr,
                       controller: confirmPasswordController,
@@ -105,16 +112,32 @@ class _SignUpPageState extends State<SignUpPage> {
                         },
                       ),
                     )),
-
+                // ====== رقم الموبايل ======
+                TextFieldWidget(
+                  text: 'Phone Number',
+                  controller: mobileController,
+                  fieldType: 'phone',
+                  icon: const Icon(Icons.phone),
+                ),
+                // ====== العنوان ======
+                TextFieldWidget(
+                  text: 'Address',
+                  controller: addressController,
+                  icon: const Icon(Icons.home),
+                ),
+                // ====== المدينة ======
+                TextFieldWidget(
+                  text: 'City',
+                  controller: cityController,
+                  icon: const Icon(Icons.location_city),
+                ),
                 const SizedBox(height: 20),
-
                 Obx(() => authController.isLoading.value
                     ? const Center(child:CircularProgressIndicator(color: Colors.amber))
                     : ButtonWidget(
                         text:'SIGN UP'.tr,
                         onTap: onRegister,
                         backgroundColor: Colors.amber[600],
-                       
                       )),
               ],
             ),
@@ -124,3 +147,5 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 }
+
+

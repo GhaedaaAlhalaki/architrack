@@ -1,52 +1,83 @@
 import 'dart:io';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileController extends GetxController {
+  var name = ''.obs;
+  var email = ''.obs;
+  var phone = ''.obs;
+  var city = ''.obs;
+  var type = ''.obs;
+  var address = ''.obs;
+  var profileImage = Rxn<File>();
+
   var isEditing = false.obs;
-
-  var name = "محمد ".obs;
-  var email = "moh.alotaibi@email.com".obs;
-  var phone = "+966 500 987 654".obs;
-  var city = "جدة".obs;
-  var type = "فرد".obs;
-  var address = "حي الشاطئ – جدة".obs;
-
-  var profileImage = Rx<File?>(null);
-
-  // قائمة المشاريع المسلمة
-  var deliveredProjects = <String>[
-    'مشروع بناء في الرياض - تم التسليم',
-    'تصميم داخلي لفلة - تم التسليم',
-    'إعادة ترميم واجهة منزل - تم التسليم',
-  ].obs;
-
-  // حالة ظهور المشاريع
   var showProjects = false.obs;
+  var deliveredProjects = <String>[].obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadProfile();
+  }
+
+  Future<void> loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    name.value = prefs.getString('user_name') ?? '';
+    email.value = prefs.getString('user_email') ?? '';
+    phone.value = prefs.getString('user_mobile') ?? '';
+    city.value = prefs.getString('user_city') ?? '';
+    type.value = prefs.getString('user_type') ?? '';
+    address.value = prefs.getString('user_address') ?? '';
+
+    final imagePath = prefs.getString('profile_image');
+    if (imagePath != null && imagePath.isNotEmpty) {
+      profileImage.value = File(imagePath);
+    }
+
+    deliveredProjects.value = prefs.getStringList('delivered_projects') ?? [];
+  }
 
   void toggleEdit() {
     isEditing.value = !isEditing.value;
   }
 
-  void toggleProjectsVisibility() {
-    showProjects.value = !showProjects.value;
-  }
-
-  void saveProfile({
+  Future<void> saveProfile({
     required String newName,
     required String newEmail,
     required String newPhone,
     required String newCity,
     required String newType,
     required String newAddress,
-    File? newImage,
-  }) {
+    required File? newImage,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('user_name', newName);
+    await prefs.setString('user_email', newEmail);
+    await prefs.setString('user_mobile', newPhone);
+    await prefs.setString('user_city', newCity);
+    await prefs.setString('user_type', newType);
+    await prefs.setString('user_address', newAddress);
+
+    if (newImage != null) {
+      await prefs.setString('profile_image', newImage.path);
+      profileImage.value = newImage;
+    }
+
     name.value = newName;
     email.value = newEmail;
     phone.value = newPhone;
     city.value = newCity;
     type.value = newType;
     address.value = newAddress;
-    if (newImage != null) profileImage.value = newImage;
+
     isEditing.value = false;
+  }
+
+  void setProfileImage(File image) async {
+    profileImage.value = image;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profile_image', image.path);
   }
 }

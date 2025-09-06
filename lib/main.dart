@@ -1,6 +1,9 @@
 
 import 'dart:io';
+import 'package:architrack/controller/controller_profile.dart';
+import 'package:architrack/controller/notification_controller.dart';
 import 'package:architrack/firebase_options.dart';
+import 'package:architrack/model/subtype_model.dart';
 import 'package:architrack/services/local_notification_service.dart';
 import 'package:architrack/services/push_notification_service.dart';
 import 'package:architrack/view/stripe.dart';
@@ -65,6 +68,24 @@ void main() async {
   Get.put(apiService);
   Get.put(AuthController(apiService));
   Get.put(AuthController2(apiService));
+   Get.put(ProfileController());
+
+  Get.put(NotificationController());
+FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  final notificationController = Get.find<NotificationController>();
+
+  final newNotif = NotificationModel(
+    id: int.parse(message.data['id'] ?? '0'), // استخدم id الصحيح من Firebase
+    title: message.notification?.title ?? 'إشعار جديد',
+    body: message.notification?.body ?? '',
+    isRead: false,
+    createdAt: DateTime.now().toString(),
+  );
+
+  // أضف الإشعار الجديد مباشرة بدون تكرار
+  notificationController.addNotification(newNotif);
+});
+
 
 
   runApp(MyApp());

@@ -1,6 +1,9 @@
+import 'package:architrack/controller/controller_profile.dart';
+import 'package:architrack/controller/notification_controller.dart';
 import 'package:architrack/view/Projects.dart';
 import 'package:architrack/view/building_type.dart';
 import 'package:architrack/view/chat_page.dart';
+import 'package:architrack/view/notifications_page.dart';
 import 'package:architrack/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -111,6 +114,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _AnimatedAppBar(
+                controller: controller,
                 slideAnimation: _slideAnimation,
                 fadeAnimation: _fadeAnimation,
                 iconsFadeAnimation: _iconsFadeAnimation,
@@ -755,12 +759,16 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
 }
 
 class _AnimatedAppBar extends StatelessWidget {
+  final HomeController controller;
   final Animation<Offset> slideAnimation;
   final Animation<double> fadeAnimation;
   final Animation<double> iconsFadeAnimation;
   final Color themeColor;
+  final ProfileController profileController = Get.find<ProfileController>();
 
-  const _AnimatedAppBar({
+  _AnimatedAppBar({
+    super.key,
+    required this.controller,
     required this.slideAnimation,
     required this.fadeAnimation,
     required this.iconsFadeAnimation,
@@ -770,19 +778,29 @@ class _AnimatedAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PreferredSize(
-      preferredSize: const Size.fromHeight(kToolbarHeight),
+      preferredSize: const Size.fromHeight(50), // أقل ارتفاع ممكن
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
+    colors: [
               Color(0xFFFFB300),
               Color(0xFFFFC107),
               Color(0xFFFFD54F),
             ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+
+    begin: Alignment.topCenter,   
+    end: Alignment.bottomCenter,  
+
+  ),
+  boxShadow: [
+    BoxShadow(
+      color: Colors.black.withOpacity(0.15),
+      blurRadius: 4,
+      offset: const Offset(0, 2),
+    ),
+  ],
+),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -826,7 +844,7 @@ class _AnimatedAppBar extends StatelessWidget {
                                 await launchUrl(phoneUri);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                   SnackBar(content: Text('it is not possible to make contact'.tr)),
+                                  const SnackBar(content: Text('تعذر إجراء الاتصال!')),
                                 );
                               }
                             },
@@ -835,7 +853,7 @@ class _AnimatedAppBar extends StatelessWidget {
                             icon: const Icon(Icons.notifications, color: Colors.white),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                 SnackBar(content: Text('you have new notifications'.tr)),
+                                const SnackBar(content: Text('لديك إشعارات جديدة')),
                               );
                             },
                           ),
@@ -852,6 +870,9 @@ class _AnimatedAppBar extends StatelessWidget {
     );
   }
 }
+
+
+
 
 void _showAddWarningDialog(BuildContext context) {
   final controller = Get.find<HomeController>();
