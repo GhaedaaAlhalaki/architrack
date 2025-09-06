@@ -36,7 +36,7 @@ class HomeController extends GetxController {
         displayedProjects.value = data.map((item) {
           return {
             'title': item['title'] ?? 'بدون عنوان',
-            // ✅ استخدم الرابط كما هو
+
             'image': item['image'] ?? '',
           };
         }).toList();
@@ -86,7 +86,7 @@ class HomeController extends GetxController {
       isLoading.value = true;
       hasError.value = false;
 
-      final response = await _apiService.get('/client-warnings'); // ✅ غيّر للمسار الصحيح
+      final response = await _apiService.get('/client-warnings');
 
       print("📥 Warnings API Response: $response");
 
@@ -118,14 +118,14 @@ class HomeController extends GetxController {
       final response = await _apiService.post(
         '/client-warnings/store',
         {
-          'subject': warning, // ✅ الحقل الصحيح حسب الـ API
+          'subject': warning,
         },
       );
 
       print("📤 Add Warning Response: $response");
 
       if (response['success'] == true) {
-        // أضف التحذير الجديد محليًا عشان يظهر مباشرة
+
         customerWarnings.insert(0, {
           'name': userName,
           'warning': warning,

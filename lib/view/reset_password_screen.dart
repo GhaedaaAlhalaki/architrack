@@ -85,7 +85,7 @@ class ResetPasswordScreen extends GetView<AuthController2> {
               const SizedBox(height: 30),
               Obx(() {
                 return controller.isLoading.value
-                    ? const CircularProgressIndicator()
+                    ? const  CircularProgressIndicator(color: Colors.amber)
                     : ButtonWidget(
                         text: 'Change Password'.tr,
                         onTap: () => controller.resetPassword(),

@@ -136,7 +136,7 @@ class _DetailsScreenState extends State<DetailsScreen>
       ),
       body: Obx(() {
         if (controller.projectName.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: Colors.amber));
         }
         return SafeArea(
           child: Column(
@@ -428,8 +428,8 @@ class _DetailsScreenState extends State<DetailsScreen>
 
   Widget _buildBottomButtons() {
     final String status = controller.projectStatus.value;
-    final bool isApproved = status == 'pending';
-    final bool isInProgress = status == 'pending';
+    final bool isApproved = status == 'approved';
+    final bool isInProgress = status == 'in_progress';
 
     return Row(
       children: [
