@@ -13,7 +13,7 @@ class PaymentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سجل المدفوعات'),
+        title:  Text('payments'.tr),
         centerTitle: true,
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
@@ -56,13 +56,13 @@ class PaymentsScreen extends StatelessWidget {
                     size: 30
                 ),
                 title: Text(
-                    'دفع بمبلغ $amount ر.س',
+                    'pay $amount s.y'.tr,
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: primaryGrey,
                         fontSize: 16)),
                 subtitle: Text(
-                    'الحالة: ${status == "paid" ? "مدفوع" : "بانتظار الدفع"}',
+                    'status ${status == "paid".tr ? 'paid'.tr : 'waiting payment'.tr}',
                     style: TextStyle(color: primaryGrey, fontSize: 14)),
                 trailing: Text(
                     createdAt.split('T')[0],
@@ -73,7 +73,7 @@ class PaymentsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   child: Text(
-                    'تفاصيل الدفع:\nالمبلغ: $amount ر.س\nالحالة: ${status == "paid" ? "مدفوع" : "بانتظار الدفع"}\nالتاريخ: ${createdAt.split('T')[0]}.',
+                    'تفاصيل الدفع:\nالمبلغ: $amount ر.س\nالحالة: ${status == "paid" ? 'paid'.tr : 'waiting payment'.tr}\nالتاريخ: ${createdAt.split('T')[0]}.',
                     style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
                   ),
                 ),

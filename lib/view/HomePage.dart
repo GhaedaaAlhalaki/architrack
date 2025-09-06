@@ -121,7 +121,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'ابحث ...',
+                    hintText: 'search'.tr,
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
                     filled: true,
                     fillColor: Colors.white,
@@ -224,91 +224,133 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     color: Colors.black54,
     offset: Offset(1, 1),
     blurRadius: 4,
-    ),
-    ],
-    ),
-    ),
-    );
-    }),
-    ),
-    ],
-    ),
-    ),
-    ),
-    ),
-    ),
-    );
-    },
-    );
-    },
-    );
-    }),
-    ), ],
-    ),
-    ),
+    ),],
+    ),),);}),),],),
+    ),),),),);},);},
+    );}),), ],),),
               const SizedBox(height: 15),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.auto_stories,
-                      size: 30,
-                      color: Colors.amber.shade600,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'نماذج جاهزة',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.auto_stories,
+                        size: 30,
                         color: Colors.amber.shade600,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 15),
-              Obx(() => SizedBox(
-                height: 250, // أو الارتفاع المناسب لديك
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: controller.sampleModels.length,
-                  itemBuilder: (context, index) {
-                    final model = controller.sampleModels[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Container(
-                        width: 150, // أو العرض المناسب لك
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(15),
-                              child: Image.network(
-                                model['image'] ?? 'https://via.placeholder.com/150',
-                                height: 150,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              model['title'] ?? 'اسم غير معروف',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                      const SizedBox(width: 10),
+                      Text(
+                        'ready models'.tr,
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amber.shade600,
                         ),
                       ),
-                    );
-                  },
-                )
-              )),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 250,
+                child: Obx(() {
+                  if (controller.isLoadingModels.value) {
+                    return const Center(
+                        child: CircularProgressIndicator(color: Colors.amber));
+                  } else if (controller.availableModels.isEmpty) {
+                    return const Center(child: Text('لا توجد نماذج متاحة حالياً.'));
+                  }
+                  return ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    controller: _scrollController,
+                    itemCount: controller.availableModels.length,
+                    itemBuilder: (context, index) {
+                      final model = controller.availableModels[index];
+                      const cardWidth = 200.0 + 16.0;
+                      final centerOffset =
+                          _currentModelsScrollOffset + MediaQuery.of(context).size.width / 2;
+                      final cardCenter = index * cardWidth + (cardWidth / 2);
+                      final distance = (centerOffset - cardCenter).abs();
+                      final scale = (1.0 -
+                          (distance / (MediaQuery.of(context).size.width / 0.7)))
+                          .clamp(0.9, 1.25);
+                      return Transform.scale(
+                        scale: scale,
+                        child: Opacity(
+                          opacity: scale,
+                          child: GestureDetector(
+                            onTap: () => Get.to(
+                                  () => ModelDetailsView(),
+                              arguments: {'id': model['id']},
+                              transition: Transition.downToUp,
+                              duration: const Duration(milliseconds: 900),
+                              curve: Curves.easeOutCubic,
+                            ),
+                            child: Container(
+                              width: 200,
+                              margin: EdgeInsets.only(
+                                right: index == controller.availableModels.length - 1
+                                    ? 0
+                                    : 5,
+                              ),
+                              child: Card(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                elevation: 8,
+                                shadowColor: Colors.amber.withOpacity(0.4),
+                                clipBehavior: Clip.antiAlias,
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: Image.network(
+                                        'https://brre1234-001-site1.qtempurl.com/' + model['primary_image'],
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: 0,
+                                      left: 0,
+                                      right: 0,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.amber.shade600,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.amber.withOpacity(0.5),
+                                              blurRadius: 6,
+                                              spreadRadius: 1,
+                                              offset: const Offset(0, -3),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Text(
+                                          model['name'],
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                }),
+              ),
 
               const SizedBox(height: 15),
               Padding(
@@ -327,7 +369,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'ابدأ رحلتك معنا',
+                          'start your journey with us'.tr,
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -382,7 +424,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'طلب استشارة',
+                                    'request to consult'.tr,
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -437,7 +479,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'تقديم طلب بناء',
+                                    'submit a construction application'.tr,
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -496,7 +538,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                             ),
                           ),
                           child: Text(
-                            'تحذيرات الزبائن السابقين',
+                            'former customer warnings'.tr,
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -516,7 +558,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         return Center(child: Text(controller.errorMessage.value, style: TextStyle(color: Colors.red)));
                       }
                       if (controller.customerWarnings.isEmpty) {
-                        return const Center(child: Text('لا توجد تحذيرات حاليًا.'));
+                        return  Center(child: Text('no warnings now'.tr));
                       }
                       return Column(
                         children: [
@@ -620,7 +662,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                 child: TextButton.icon(
                                   icon: Icon(Icons.add, color: Colors.amber.shade600),
                                   label: Text(
-                                    'إضافة تحذير جديد',
+                                    'add a new warning'.tr,
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
@@ -783,7 +825,7 @@ class _AnimatedAppBar extends StatelessWidget {
                                 await launchUrl(phoneUri);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('تعذر إجراء الاتصال!')),
+                                   SnackBar(content: Text('it is not possible to make contact'.tr)),
                                 );
                               }
                             },
@@ -792,7 +834,7 @@ class _AnimatedAppBar extends StatelessWidget {
                             icon: const Icon(Icons.notifications, color: Colors.white),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('لديك إشعارات جديدة')),
+                                 SnackBar(content: Text('you have new notifications'.tr)),
                               );
                             },
                           ),
@@ -822,13 +864,13 @@ void _showAddWarningDialog(BuildContext context) {
           curve: Curves.slowMiddle,
         ),
         child: AlertDialog(
-          title: const Text('إضافة تحذير'),
+          title:  Text('add a warning'.tr),
           content: SingleChildScrollView(
             child: Column(
               children: [
                 TextField(
                   controller: warningController,
-                  decoration: const InputDecoration(labelText: 'التحذير'),
+                  decoration:  InputDecoration(labelText: 'warning'.tr),
                 ),
               ],
             ),
@@ -838,7 +880,7 @@ void _showAddWarningDialog(BuildContext context) {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.amber.shade600,
               ),
-              child: const Text('إلغاء'),
+              child:  Text('cancellation'.tr),
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
@@ -846,7 +888,7 @@ void _showAddWarningDialog(BuildContext context) {
                 backgroundColor: Colors.amber.shade600,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('إضافة'),
+              child:  Text('add'.tr),
               onPressed: () {
                 final warning = warningController.text.trim();
                 if (warning.isNotEmpty) {
@@ -854,7 +896,7 @@ void _showAddWarningDialog(BuildContext context) {
                   Navigator.of(context).pop();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('يرجى كتابة التحذير')),
+                     SnackBar(content: Text('please write the warning'.tr)),
                   );
                 }
               },

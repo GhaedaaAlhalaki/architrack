@@ -131,7 +131,7 @@ class _DetailsScreenState extends State<DetailsScreen>
             ),
           ),
         ),
-        title: const Text('تفاصيل المشروع', style: TextStyle(color: Colors.white)),
+        title:  Text('project details'.tr, style: TextStyle(color: Colors.white)),
         centerTitle: true,
       ),
       body: Obx(() {
@@ -183,7 +183,7 @@ class _DetailsScreenState extends State<DetailsScreen>
           children: [
             Expanded(
               child: _buildAnimatedCard(
-                child: _buildSmallTypeCard(Icons.apartment, "الرئيسي", controller.mainBuildingType.value),
+                child: _buildSmallTypeCard(Icons.apartment, 'main'.tr, controller.mainBuildingType.value),
                 offsetAnim: _mainTypeAnim,
                 scaleAnim: _mainTypeScale,
                 rotAnim: _mainTypeRot,
@@ -192,7 +192,7 @@ class _DetailsScreenState extends State<DetailsScreen>
             const SizedBox(width: 10),
             Expanded(
               child: _buildAnimatedCard(
-                child: _buildSmallTypeCard(Icons.category, "الفرعي", controller.subBuildingType.value),
+                child: _buildSmallTypeCard(Icons.category, 'subtitle'.tr, controller.subBuildingType.value),
                 offsetAnim: _subTypeAnim,
                 scaleAnim: _subTypeScale,
                 rotAnim: _subTypeRot,
@@ -205,7 +205,7 @@ class _DetailsScreenState extends State<DetailsScreen>
           children: [
             Expanded(
               child: _buildAnimatedCard(
-                child: _infoCard(Icons.attach_money, 'السعر', controller.projectPrice.value),
+                child: _infoCard(Icons.attach_money, 'price'.tr, controller.projectPrice.value),
                 offsetAnim: _priceAnim,
                 scaleAnim: _priceScale,
                 rotAnim: _priceRot,
@@ -214,7 +214,7 @@ class _DetailsScreenState extends State<DetailsScreen>
             const SizedBox(width: 10),
             Expanded(
               child: _buildAnimatedCard(
-                child: _infoCard(Icons.calendar_today, 'البداية', controller.projectStartDate.value),
+                child: _infoCard(Icons.calendar_today, 'the beginning'.tr, controller.projectStartDate.value),
                 offsetAnim: _startAnim,
                 scaleAnim: _startScale,
                 rotAnim: _startRot,
@@ -227,7 +227,7 @@ class _DetailsScreenState extends State<DetailsScreen>
           children: [
             Expanded(
               child: _buildAnimatedCard(
-                child: _infoCard(Icons.calendar_month, 'النهاية', controller.projectEndDate.value),
+                child: _infoCard(Icons.calendar_month, 'the end'.tr, controller.projectEndDate.value),
                 offsetAnim: _endAnim,
                 scaleAnim: _endScale,
                 rotAnim: _endRot,
@@ -319,7 +319,7 @@ class _DetailsScreenState extends State<DetailsScreen>
 
   Widget _statusCard() {
     final statusText =
-    controller.projectStatus.value == 'approved' ? 'مقبول' : 'قيد الانتظار';
+    controller.projectStatus.value == 'approved' ? 'acceptable'.tr : 'waiting'.tr;
     final statusColor =
     controller.projectStatus.value == 'approved' ? Colors.green : Colors.orange;
 
@@ -357,9 +357,9 @@ class _DetailsScreenState extends State<DetailsScreen>
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _buildTabButton('تفاصيل داخلية', Icons.home, 0, isSelected: index == 0),
+          _buildTabButton('inter detail'.tr, Icons.home, 0, isSelected: index == 0),
           const SizedBox(width: 12),
-          _buildTabButton('تفاصيل خارجية', Icons.park, 1, isSelected: index == 1),
+          _buildTabButton('ext details'.tr, Icons.park, 1, isSelected: index == 1),
         ],
       );
     });
@@ -437,7 +437,7 @@ class _DetailsScreenState extends State<DetailsScreen>
           Expanded(
             child: _buildActionButton(
               icon: Icons.timeline,
-              label: 'عرض المراحل',
+              label: 'show stages'.tr,
               onPressed: () {
                 Get.to(
                       () => ProjectTimelinePage(projectId: widget.projectId),
@@ -452,7 +452,7 @@ class _DetailsScreenState extends State<DetailsScreen>
           Expanded(
             child: _buildActionButton(
               icon: Icons.upload_file,
-              label: 'إرسال الوثائق',
+              label: 'send documents'.tr,
               onPressed: () {
                 Get.to(
                       () => OwnershipDocumentsView(projectId: widget.projectId),

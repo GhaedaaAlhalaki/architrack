@@ -73,8 +73,8 @@ class ProjectsController extends GetxController {
 
   List<Project> get filteredProjects {
     return projects.where((project) {
-      if (filter.value == 'منتهية' && project.status != 'completed') return false;
-      if (filter.value == 'غير منتهية' && project.status == 'completed') return false;
+      if (filter.value == 'end' && project.status != 'completed') return false;
+      if (filter.value == 'endless' && project.status == 'completed') return false;
       if (searchQuery.value.isNotEmpty && !project.name.contains(searchQuery.value)) return false;
       return true;
     }).toList();

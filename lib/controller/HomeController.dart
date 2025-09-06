@@ -7,8 +7,9 @@ import '../services/api_service.dart';
 class HomeController extends GetxController {
   var pageIndex = 0.obs;
   final pageController = PageController(viewportFraction: 0.8);
+  var isLoadingModels = false.obs;
+  var availableModels = <Map<String, dynamic>>[].obs;
 
-  RxList<Map<String, String>> sampleModels = <Map<String, String>>[].obs;
 
   var displayedProjects = <Map<String, dynamic>>[].obs;
 
@@ -17,8 +18,6 @@ class HomeController extends GetxController {
   var isLoading = false.obs;
   var hasError = false.obs;
   var errorMessage = ''.obs;
-
-  // تحذيرات العملاء
 
 
 
@@ -47,42 +46,38 @@ class HomeController extends GetxController {
     }
   }
 
-
-  Future<void> fetchSampleModels() async {
+  Future<void> fetchAvailableModels() async {
+    isLoadingModels(true);
     try {
-      // تمرير مسار API فقط
-      final response = await _apiService.get('/available-model-projects');
 
-      // ✅ هذا السطر يطبع الاستجابة الكاملة من الخادم
-      print('✅ API Response: $response');
+      final apiService = Get.find<ApiService>();
 
-      // التحقق من أن الاستجابة تحتوي على مفتاح 'data'
-      if (response.containsKey('data')) {
-        final List<dynamic> projects = response['data'];
 
-        // ✅ هذا السطر يطبع قائمة المشاريع فقط
-        print('✅ Projects Data: $projects');
+      final response = await apiService.get('/available-models');
+      print("📤 modeles Response: $response");
+      if (response['success'] == true && response['data'] != null) {
+        final List<dynamic> modelsJson = response['data'];
+        availableModels.assignAll(modelsJson.cast<Map<String, dynamic>>());
 
-        final List<Map<String, String>> fetchedModels = projects.map((project) {
-          return {
-            // هنا يتم تحديد أسماء المفاتيح من استجابة الـ JSON
-            // (مثل: 'name', 'main_image')
-            'title': project['name'].toString(),
-            'image': project['main_image'].toString(),
-          };
-        }).toList();
-
-        // تحديث القائمة المراقبة بالبيانات الجديدة
-        sampleModels.value = fetchedModels;
       } else {
-        // ❌ رسالة خطأ في حالة عدم وجود مفتاح 'data'
-        print('❌ Error: The response does not contain a "data" key.');
+        Get.snackbar(
+          'خطأ',
+          'فشل في استرجاع البيانات: ${response['message']}',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.withOpacity(0.8),
+          colorText: Colors.white,
+        );
       }
     } catch (e) {
-      // ❌ رسالة خطأ في حالة فشل الاتصال
-      Get.snackbar('خطأ', 'فشل في جلب النماذج الجاهزة',
-          snackPosition: SnackPosition.BOTTOM);
-      print('❌ API Error: $e');
+      Get.snackbar(
+        'خطأ',
+        'حدث خطأ غير متوقع: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.8),
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoadingModels(false);
     }
   }
 
@@ -164,7 +159,7 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     fetchdisplayedProjects();
-    fetchSampleModels();
+    fetchAvailableModels();
     fetchCustomerWarnings();
   }
 }

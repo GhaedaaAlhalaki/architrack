@@ -104,7 +104,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                   TextField(
                     onChanged: controller.updateSearch,
                     decoration: InputDecoration(
-                      hintText: 'ابحث عن مشروعك...',
+                      hintText: 'find your project'.tr,
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,
@@ -128,8 +128,8 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
           Obx(() {
             final filtered = controller.filteredProjects;
             if (filtered.isEmpty) {
-              return const SliverFillRemaining(
-                child: Center(child: Text('لا توجد مشاريع مطابقة.', style: TextStyle(fontSize: 18))),
+              return  SliverFillRemaining(
+                child: Center(child: Text('there are no matching projects'.tr, style: TextStyle(fontSize: 18))),
               );
             }
 
@@ -169,8 +169,8 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       expandedHeight: 60,
       collapsedHeight: kToolbarHeight,
       backgroundColor: Colors.amber[600],
-      title: const Text(
-        'مشاريعي',
+      title:  Text(
+        'projects'.tr,
         style: TextStyle(color: Colors.white),
       ),
       centerTitle: true,
@@ -182,7 +182,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       scrollDirection: Axis.horizontal,
       child: Obx(() {
         return Row(
-          children: ['الكل', 'منتهية', 'غير منتهية'].map((label) => _buildFilterChip(label)).toList(),
+          children: ['all', 'end', 'endless'].map((label) => _buildFilterChip(label)).toList(),
         );
       }),
     );
@@ -295,9 +295,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildInfoColumn('الحالة', project.statusLabel),
-                _buildInfoColumn('عدد المواصفات', project.specificationsCount?.toString() ?? '-'),
-                _buildInfoColumn('السعر الإجمالي', project.totalPrice != null ? '${project.totalPrice} ر.س' : '-'),
+                _buildInfoColumn('status'.tr, project.statusLabel),
+                _buildInfoColumn('specifications'.tr, project.specificationsCount?.toString() ?? '-'),
+                _buildInfoColumn('total price'.tr, project.totalPrice != null ? '${project.totalPrice}s.y' : '-'),
               ],
             ),
             const Divider(height: 20, color: Colors.brown),
@@ -305,9 +305,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDateText('تاريخ التقديم:', project.appliedAt),
+                _buildDateText('application date'.tr, project.appliedAt),
                 _buildDateText(
-                  project.endAt != null ? 'تاريخ الانتهاء:' : 'انتهاء متوقع:',
+                  project.endAt != null ? 'date completion'.tr : 'انتهاء متوقع',
                   project.endAt,
                 ),
               ],
@@ -317,7 +317,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
             Align(
               alignment: Alignment.centerRight,
               child: ButtonWidget(
-                text: "ادفع الآن",
+                text: 'pay now',
                 icon: const Icon(Icons.payment, color: Colors.white),
                 backgroundColor: Colors.amber[600],
                 onTap: () async {

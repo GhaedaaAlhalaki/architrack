@@ -58,20 +58,20 @@ class _SignUpPageState extends State<SignUpPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFieldWidget(
-                  text: 'Name',
+                  text: 'Name'.tr,
                   controller: nameController,
                   icon: const Icon(Icons.person),
                 ),
 
                 TextFieldWidget(
-                  text: 'Email',
+                  text: 'Email'.tr,
                   controller: emailController,
                   fieldType: 'email',
                   icon: const Icon(Icons.email),
                 ),
 
                 Obx(() => TextFieldWidget(
-                      text: 'Password',
+                      text: 'Password'.tr,
                       controller: passwordController,
                       obscureText: !isPasswordVisible.value,
                       fieldType: 'password',
@@ -89,7 +89,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     )),
 
                 Obx(() => TextFieldWidget(
-                      text: 'Confirm Password',
+                      text:'Confirm password'.tr,
                       controller: confirmPasswordController,
                       obscureText: !isConfirmPasswordVisible.value,
                       icon: IconButton(
@@ -111,7 +111,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 Obx(() => authController.isLoading.value
                     ? const Center(child: CircularProgressIndicator())
                     : ButtonWidget(
-                        text: 'Sign Up',
+                        text:'SIGN UP'.tr,
                         onTap: onRegister,
                         backgroundColor: Colors.amber[600],
                        

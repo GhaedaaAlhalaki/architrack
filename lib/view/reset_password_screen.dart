@@ -37,8 +37,8 @@ class ResetPasswordScreen extends GetView<AuthController2> {
                 backgroundImage: AssetImage('assets/img7.jpg'),
               ),
               const SizedBox(height: 15),
-              const Text(
-                'Reset your password',
+               Text(
+                'Reset your password'.tr,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 22,
@@ -47,7 +47,7 @@ class ResetPasswordScreen extends GetView<AuthController2> {
               ),
               const SizedBox(height: 16),
               Obx(() => TextFieldWidget(
-                    text: 'Enter new password',
+                    text: 'Enter new password'.tr,
                     controller: controller.passwordController,
                     obscureText: _obscurePassword.value,
                     fieldType: 'password',
@@ -65,7 +65,7 @@ class ResetPasswordScreen extends GetView<AuthController2> {
                   )),
               const SizedBox(height: 15),
               Obx(() => TextFieldWidget(
-                    text: 'Confirm password',
+                    text: 'Confirm password'.tr,
                     controller: controller.confirmPasswordController,
                     obscureText: _obscureConfirmPassword.value,
                     fieldType: 'password',
@@ -87,7 +87,7 @@ class ResetPasswordScreen extends GetView<AuthController2> {
                 return controller.isLoading.value
                     ? const CircularProgressIndicator()
                     : ButtonWidget(
-                        text: 'Change Password',
+                        text: 'Change Password'.tr,
                         onTap: () => controller.resetPassword(),
                       );
               }),

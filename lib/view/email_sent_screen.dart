@@ -30,8 +30,8 @@ class EmailSentScreen extends StatelessWidget {
                   backgroundImage: AssetImage('assets/img5.jpg'),
                 ),
                 const SizedBox(height: 32),
-                const Text(
-                  'Forgot Password',
+                 Text(
+                  'Forgot Password'.tr,
                   style: TextStyle(
                     color: Color.fromARGB(255, 133, 105, 145),
                     fontSize: 24,
@@ -39,8 +39,8 @@ class EmailSentScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Enter your email address below to receive a verification code.',
+                 Text(
+                  'Enter your email address below to receive a verification code.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color.fromARGB(255, 126, 125, 125),
@@ -52,7 +52,7 @@ class EmailSentScreen extends StatelessWidget {
                 Form(
                   key: _formKey,
                   child: TextFieldWidget(
-                    text: 'Email',
+                    text: 'Email'.tr,
                     controller: emailController,
                     icon: const Icon(Icons.email),
                     fieldType: 'email',
@@ -101,8 +101,8 @@ class EmailSentScreen extends StatelessWidget {
 
                 TextButton(
                   onPressed: () => Get.to(()=>AuthView()),
-                  child: const Text(
-                    'Back to Sign In',
+                  child:  Text(
+                    'Back to Sign In'.tr,
                     style: TextStyle(color: Color.fromARGB(255, 133, 105, 145)),
                   ),
                 ),

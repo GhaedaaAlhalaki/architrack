@@ -23,8 +23,8 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
   late List<Animation<Offset>> _floatingAnimations;
 
   final List<Map<String, dynamic>> options = [
-    {'id': 1, 'title': 'سكني', 'image': 'assets/villa.jpeg', 'icon': Icons.home},
-    {'id': 2, 'title': 'غير سكني', 'image': 'assets/mol.jpg', 'icon': Icons.business},
+    {'id': 1, 'title': 'residentail'.tr, 'image': 'assets/villa.jpeg', 'icon': Icons.home},
+    {'id': 2, 'title': 'nonresidentail'.tr, 'image': 'assets/mol.jpg', 'icon': Icons.business},
   ];
 
   @override
@@ -102,7 +102,7 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text("اختر نوع البناء"),
+        title: Text('choose the type of construction'.tr),
         centerTitle: true,
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
@@ -111,77 +111,97 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
       body: SafeArea(
         child: Container(
           color: Colors.white,
-          padding:
-          const EdgeInsets.only(top: 40, left: 30, right: 30, bottom: 40),
-          child: Column(
-            children: [
-              // ===================== الكاردات =====================
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  itemCount: options.length,
-                  itemBuilder: (context, index) {
-                    final option = options[index];
-
-                    return AnimatedBuilder(
-                      animation: _controllers[index],
-                      builder: (context, child) {
-                        return Opacity(
-                          opacity: _fadeAnimations[index].value,
-                          child: SlideTransition(
-                            position: _slideAnimations[index],
-                            child: SlideTransition(
-                              position: _floatingAnimations[index],
-                              child: _buildOptionCard(
-                                title: option['title'],
-                                imagePath: option['image'],
-                                icon: option['icon'],
-                                onTap: () {
-                                  controller.selectType(
-                                      option['id'], option['title']);
-                                  controller.sendTypeAndNavigate(() {
-                                    Get.to(
-                                          () => SubtypePage(
-                                        parentId: option['id'],
-                                        typeName: option['title'],
-                                      ),
-                                      transition: Transition.fade,
-                                      duration: const Duration(milliseconds: 500),
-                                    );
-                                  });
-                                },
-                              ),
-                            ),
+          padding: const EdgeInsets.only(top: 40, left: 30, right: 30, bottom: 40),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                // ===================== الكارد الأول =====================
+                AnimatedBuilder(
+                  animation: _controllers[0],
+                  builder: (context, child) {
+                    return Opacity(
+                      opacity: _fadeAnimations[0].value,
+                      child: SlideTransition(
+                        position: _slideAnimations[0],
+                        child: SlideTransition(
+                          position: _floatingAnimations[0],
+                          child: _buildOptionCard(
+                            title: options[0]['title'],
+                            imagePath: options[0]['image'],
+                            icon: options[0]['icon'],
+                            onTap: () {
+                              controller.selectType(options[0]['id'], options[0]['title']);
+                              controller.sendTypeAndNavigate(() {
+                                Get.to(
+                                      () => SubtypePage(
+                                    parentId: options[0]['id'],
+                                    typeName: options[0]['title'],
+                                  ),
+                                  transition: Transition.fade,
+                                  duration: const Duration(milliseconds: 500),
+                                );
+                              });
+                            },
                           ),
-                        );
-                      },
+                        ),
+                      ),
                     );
                   },
                 ),
-              ),
-
-              // ===================== فاصل =====================
-              const SizedBox(height: 24),
-
-              // ===================== Lottie =====================
-              Lottie.asset(
-                'assets/lottie/Animation - 1747388524593.json',
-                height: 100,
-              ),
-              const SizedBox(height: 6),
-
-              // ===================== الوصف =====================
-              const Text(
-                "ابدأ باختيار نوع البناء لبدء مشروعك المعماري",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.blueGrey,
+                // ===================== الكارد الثاني =====================
+                AnimatedBuilder(
+                  animation: _controllers[1],
+                  builder: (context, child) {
+                    return Opacity(
+                      opacity: _fadeAnimations[1].value,
+                      child: SlideTransition(
+                        position: _slideAnimations[1],
+                        child: SlideTransition(
+                          position: _floatingAnimations[1],
+                          child: _buildOptionCard(
+                            title: options[1]['title'],
+                            imagePath: options[1]['image'],
+                            icon: options[1]['icon'],
+                            onTap: () {
+                              controller.selectType(options[1]['id'], options[1]['title']);
+                              controller.sendTypeAndNavigate(() {
+                                Get.to(
+                                      () => SubtypePage(
+                                    parentId: options[1]['id'],
+                                    typeName: options[1]['title'],
+                                  ),
+                                  transition: Transition.fade,
+                                  duration: const Duration(milliseconds: 500),
+                                );
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-            ],
+
+                const SizedBox(height: 24),
+
+                Lottie.asset(
+                  'assets/lottie/Animation - 1747388524593.json',
+                  height: 100,
+                ),
+                const SizedBox(height: 6),
+
+                Text(
+                  'start by choosing the type of construction \n to start your project'.tr,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blueGrey,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         ),
       ),
@@ -222,8 +242,7 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.amber.shade400
-                        .withOpacity(isPressed ? 0.2 : 0.4),
+                    color: Colors.amber.shade400.withOpacity(isPressed ? 0.2 : 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   )
@@ -233,8 +252,7 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ClipRRect(
-                    borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                     child: Image.asset(
                       imagePath,
                       height: 150,
@@ -243,12 +261,10 @@ class _BuildingTypeSelectionPageState extends State<BuildingTypeSelectionPage>
                   ),
                   Container(
                     height: 60,
-                    padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                     decoration: BoxDecoration(
                       color: Colors.amber.shade600,
-                      borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(20)),
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

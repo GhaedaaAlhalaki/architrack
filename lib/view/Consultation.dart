@@ -12,7 +12,7 @@ class ConsultationPage extends StatelessWidget {
       backgroundColor: Colors.amber[50],
       appBar: AppBar(
         backgroundColor: Colors.amber[600],
-        title: Text("طلب استشارة"),
+        title: Text('request to consult'.tr),
         centerTitle: true,
         elevation: 2,
       ),
@@ -29,7 +29,7 @@ class ConsultationPage extends StatelessWidget {
                     Icon(Icons.engineering, size: 64, color: Colors.amber[800]),
                     SizedBox(height: 8),
                     Text(
-                      "شركة همسة للاستشارات الهندسية",
+                      'the company for engineerinng consulting'.tr,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -38,7 +38,7 @@ class ConsultationPage extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      "خبرة تتجاوز 20 عامًا في تقديم حلول مبتكرة وبجودة عالية.",
+                      'experience exceeds 20 years in providing innovative solutions'.tr,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15,
@@ -57,7 +57,7 @@ class ConsultationPage extends StatelessWidget {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "نتميز بالدقة، الاحترافية، وسرعة الإنجاز في تنفيذ المشاريع.",
+                      'we are distinguished by accuracy and professionalism'.tr,
                       style: TextStyle(fontSize: 16, color: Colors.brown[700]),
                     ),
                   ),
@@ -70,7 +70,7 @@ class ConsultationPage extends StatelessWidget {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "علاقتنا مع العملاء مبنية على الثقة والشفافية والاحترام المتبادل.",
+                      'our relationship with customer is based on confidence'.tr,
                       style: TextStyle(fontSize: 16, color: Colors.brown[700]),
                     ),
                   ),
@@ -83,7 +83,7 @@ class ConsultationPage extends StatelessWidget {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "نقدم استشارات مبتكرة تناسب متطلباتك بدقة ومرونة.",
+                      'we offer innovative consultations'.tr,
                       style: TextStyle(fontSize: 16, color: Colors.brown[700]),
                     ),
                   ),
@@ -103,7 +103,7 @@ class ConsultationPage extends StatelessWidget {
                     Icon(Icons.monetization_on, color: Colors.green[700]),
                     SizedBox(width: 8),
                     Text(
-                      "سعر الاستشارة: 150 ريال فقط",
+                      'consultion price :150 s.y'.tr,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -117,7 +117,7 @@ class ConsultationPage extends StatelessWidget {
 
              
               Text(
-                "عنوان الاستشارة:",
+               'consultion title'.tr,
                 style: TextStyle(
                     fontSize: 16,
                     color: Colors.brown[800],
@@ -132,7 +132,7 @@ class ConsultationPage extends StatelessWidget {
                       TextPosition(offset: controller.consultationTitle.value.length),
                     ),
                   decoration: InputDecoration(
-                    hintText: "مثال: استشارة بخصوص تصميم فيلا سكنية",
+                    hintText: 'مثال: استشارة بخصوص تصميم فيلا سكنية',
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -145,7 +145,7 @@ class ConsultationPage extends StatelessWidget {
 
 
               Text(
-                "اكتب استفسارك أو طلبك هنا:",
+                'write your inquiry'.tr,
                 style: TextStyle(
                     fontSize: 16,
                     color: Colors.brown[800],
@@ -184,7 +184,7 @@ class ConsultationPage extends StatelessWidget {
                   onPressed: controller.submitConsultation,
                   icon: Icon(Icons.send),
                   label: Text(
-                    "إرسال الاستشارة",
+                   'send to consult'.tr,
                     style: TextStyle(fontSize: 17),
                   ),
                 ),
