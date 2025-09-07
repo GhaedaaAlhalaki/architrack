@@ -26,7 +26,6 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   void initState() {
     super.initState();
 
-    // تحديث الأنيميشن عند تغير المشاريع
     ever(controller.projects, (_) {
       _initAnimations();
     });
