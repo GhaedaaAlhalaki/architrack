@@ -42,13 +42,10 @@ class Project {
 class ProjectsController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
 
-  // قائمة المشاريع الرئيسية
   var projects = <Project>[].obs;
 
-  // الفلتر الحالي
   var filter = 'all'.obs;
 
-  // نص البحث
   var searchQuery = ''.obs;
 
   @override
@@ -57,7 +54,6 @@ class ProjectsController extends GetxController {
     fetchProjects();
   }
 
-  /// جلب المشاريع من الـ API
   Future<void> fetchProjects() async {
     try {
       final response = await _apiService.get('/projects');
@@ -75,7 +71,6 @@ class ProjectsController extends GetxController {
     }
   }
 
-  /// المشاريع بعد تطبيق الفلتر والبحث
   List<Project> get filteredProjects {
     return projects.where((project) {
       if (filter.value == 'end' && project.status != 'completed') return false;
@@ -85,7 +80,7 @@ class ProjectsController extends GetxController {
     }).toList();
   }
 
-  /// تحديث الفلتر
+
   void updateFilter(String newFilter) {
     filter.value = newFilter;
   }

@@ -604,19 +604,23 @@ return SlideTransition(
                                     child: Row(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        // صورة العميل
                                         CircleAvatar(
-                                          backgroundImage: NetworkImage(warning['image'] ?? 'https://i.pravatar.cc/150'),
                                           radius: 28,
+                                          backgroundImage: warning['image'] != null
+                                              ? (warning['image'] is String
+                                              ? NetworkImage(warning['image'])                // لو كان رابط (قديمة)
+                                              : FileImage(warning['image']) as ImageProvider) // لو صورة محلية من البروفايل
+                                              : const NetworkImage('https://i.pravatar.cc/150'),
                                         ),
+
                                         const SizedBox(width: 16),
 
-                                        // النصوص
+
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              // اسم + تاريخ
+
                                               Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
@@ -711,8 +715,8 @@ return SlideTransition(
        case 4:
         return ChatScreen(
           key: const ValueKey<int>(4),
-          userId: "123", // هنا حط الـ userId الحقيقي
-          wsUrl: "ws://10.0.2.2:8080", // أو عنوان السيرفر WebSocket عندك
+          userId: "123",
+          wsUrl: "ws://10.0.2.2:8080",
         );
       default:
         return const Center(
@@ -922,7 +926,9 @@ class _AnimatedAppBar extends StatelessWidget {
 
 void _showAddWarningDialog(BuildContext context) {
   final controller = Get.find<HomeController>();
+  final profileController = Get.find<ProfileController>();
   final warningController = TextEditingController();
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
@@ -932,13 +938,13 @@ void _showAddWarningDialog(BuildContext context) {
           curve: Curves.slowMiddle,
         ),
         child: AlertDialog(
-          title:  Text('add a warning'.tr),
+          title: Text('add a warning'.tr),
           content: SingleChildScrollView(
             child: Column(
               children: [
                 TextField(
                   controller: warningController,
-                  decoration:  InputDecoration(labelText: 'warning'.tr),
+                  decoration: InputDecoration(labelText: 'warning'.tr),
                 ),
               ],
             ),
@@ -948,7 +954,7 @@ void _showAddWarningDialog(BuildContext context) {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.amber.shade600,
               ),
-              child:  Text('cancellation'.tr),
+              child: Text('cancellation'.tr),
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
@@ -956,15 +962,24 @@ void _showAddWarningDialog(BuildContext context) {
                 backgroundColor: Colors.amber.shade600,
                 foregroundColor: Colors.white,
               ),
-              child:  Text('add'.tr),
+              child: Text('add'.tr),
               onPressed: () {
                 final warning = warningController.text.trim();
                 if (warning.isNotEmpty) {
-                  controller.addWarning(warning);
+                  // إضافة التحذير مع صورة واسم البروفايل مباشرة
+                  controller.customerWarnings.add({
+                    'name': profileController.name.value.isNotEmpty
+                        ? profileController.name.value
+                        : 'مستخدم',
+                    'image': profileController.profileImage.value, // ملف الصورة
+                    'date': DateTime.now().toString(),
+                    'warning': warning,
+                  });
+
                   Navigator.of(context).pop();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                     SnackBar(content: Text('please write the warning'.tr)),
+                    SnackBar(content: Text('please write the warning'.tr)),
                   );
                 }
               },
