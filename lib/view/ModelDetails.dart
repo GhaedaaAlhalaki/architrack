@@ -10,7 +10,7 @@ class ModelDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تفاصيل النموذج'),
+        title:  Text('model details'.tr),
         centerTitle: true,
         backgroundColor: Colors.amber.shade600,
         foregroundColor: Colors.white,
@@ -31,9 +31,9 @@ class ModelDetailsView extends StatelessWidget {
             ),
           );
         } else if (controller.modelName.isEmpty) {
-          return const Center(
+          return  Center(
             child: Text(
-              'لا توجد بيانات متاحة لهذا النموذج.',
+              'there is no data'.tr,
               style: TextStyle(fontSize: 18, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
@@ -97,8 +97,8 @@ class ModelDetailsView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'المواصفات',
+                               Text(
+                                'specification'.tr,
                                 style: TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.bold,
@@ -148,8 +148,8 @@ class ModelDetailsView extends StatelessWidget {
                         ),
                         child: controller.isOrdering.value
                             ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text(
-                          'طلب نفس التصميم',
+                            :  Text(
+                          'request same design'.tr,
                           style: TextStyle(fontSize: 18, color: Colors.white),
                         ),
                       )),

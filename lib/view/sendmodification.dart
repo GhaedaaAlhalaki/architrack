@@ -37,7 +37,7 @@ class SendModificationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('إرسال تعديل - $phaseTitle'),
+        title: Text('send amendment $phaseTitle'.tr),
         backgroundColor: Colors.amber[600],
       ),
       body: Padding(
@@ -46,7 +46,7 @@ class SendModificationPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'اكتب تعديلك هنا:',
+              'write you modifiend'.tr,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -56,7 +56,7 @@ class SendModificationPage extends StatelessWidget {
                 maxLines: null,
                 expands: true,
                 decoration: InputDecoration(
-                  hintText: 'مثلاً: تم تعديل في التصميم، أو إضافة نقطة مهمة...',
+                  hintText: 'ex:design has been modified'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -67,7 +67,7 @@ class SendModificationPage extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () => _sendModification(context),
               icon: const Icon(Icons.send),
-              label: const Text('إرسال التعديل'),
+              label:  Text('send amendment'.tr),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber[600],
                 padding: const EdgeInsets.symmetric(vertical: 14),

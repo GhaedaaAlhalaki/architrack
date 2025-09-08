@@ -190,7 +190,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       scrollDirection: Axis.horizontal,
       child: Obx(() {
         return Row(
-          children: ['all', 'end', 'endless'].map((label) => _buildFilterChip(label)).toList(),
+          children: ['all'.tr, 'end'.tr, 'endless'.tr].map((label) => _buildFilterChip(label)).toList(),
         );
       }),
     );
@@ -301,7 +301,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                 children: [
                   // زر الدفع
                   ButtonWidget(
-                    text: 'pay now',
+                    text: 'pay now'.tr,
                     icon: const Icon(Icons.payment, color: Colors.white),
                     backgroundColor: Colors.amber[600],
                     onTap: () async {
@@ -323,7 +323,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                   // زر الصيانة يظهر فقط إذا كان المشروع منتهي
                   if (project.status == 'done')
                     ButtonWidget(
-                      text: 'maintenance',
+                      text: 'maintenance'.tr,
                       icon: const Icon(Icons.build, color: Colors.white),
                       backgroundColor: Colors.green[500],
                       onTap: () {

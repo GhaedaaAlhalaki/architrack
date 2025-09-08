@@ -22,22 +22,39 @@ class FurnitureCompany {
 class FurnitureController extends GetxController {
   var furnitureCompanies = <FurnitureCompany>[
     FurnitureCompany(
-      name: 'شركة الأثاث المودرن',
-      image: 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=800&q=80',
+      name: 'IKEA',
+      image: 'assets/athath1.jpg',
       rating: 4.5,
       description: 'تصاميم عصرية وجودة عالية تناسب جميع الأذواق.',
       phone: '+966123456789',
       website: 'https://modernfurniture.sa',
     ),
     FurnitureCompany(
-      name: 'معرض الراحة للأثاث',
-      image: 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=800&q=80',
+      name: 'BOCA',
+      image: 'assets/athath2.jpg',
+      rating: 4.0,
+      description: 'أثاث مريح وعصري مع خدمة ما بعد البيع ممتازة.',
+      phone: '+966987654321',
+      website: 'https://comfortfurniture.sa',
+    ),
+    FurnitureCompany(
+      name: 'HERMAN',
+      image:'assets/athath3.jpg',
+      rating: 4.0,
+      description: 'شركة ناشئة وجودة عالية',
+      phone: '+966987654321',
+      website: 'https://comfortfurniture.sa',
+    ),
+    FurnitureCompany(
+      name: 'ARMANI',
+      image: 'assets/athath4.jpg',
       rating: 4.0,
       description: 'أثاث مريح وعصري مع خدمة ما بعد البيع ممتازة.',
       phone: '+966987654321',
       website: 'https://comfortfurniture.sa',
     ),
   ].obs;
+
 
   void callCompany(String phone) async {
     final Uri phoneUri = Uri(scheme: 'tel', path: phone);

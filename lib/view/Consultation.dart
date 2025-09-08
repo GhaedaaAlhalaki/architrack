@@ -98,20 +98,7 @@ class ConsultationPage extends StatelessWidget {
                   color: Colors.amber[100],
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Row(
-                  children: [
-                    Icon(Icons.monetization_on, color: Colors.green[700]),
-                    SizedBox(width: 8),
-                    Text(
-                      'consultion price :150 s.y'.tr,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green[800],
-                      ),
-                    ),
-                  ],
-                ),
+
               ),
               SizedBox(height: 25),
 
@@ -132,7 +119,7 @@ class ConsultationPage extends StatelessWidget {
                       TextPosition(offset: controller.consultationTitle.value.length),
                     ),
                   decoration: InputDecoration(
-                    hintText: 'مثال: استشارة بخصوص تصميم فيلا سكنية',
+                    hintText: 'the company for engineerinng consulting'.tr,
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(

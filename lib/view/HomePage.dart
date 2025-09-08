@@ -715,8 +715,7 @@ return SlideTransition(
        case 4:
         return ChatScreen(
           key: const ValueKey<int>(4),
-          userId: "123",
-          wsUrl: "ws://10.0.2.2:8080",
+
         );
       default:
         return const Center(

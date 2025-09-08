@@ -14,7 +14,7 @@ class OwnershipDocumentsView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFFFC107),
         title: Text(
-          'إرسال ثبوتيات الملكية',
+          'sending ownership confirmation'.tr,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold,color: Colors.white),
         ),
         foregroundColor: Colors.white,
@@ -25,8 +25,8 @@ class OwnershipDocumentsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                "يرجى رفع المستندات التالية لإثبات ملكية العقار:",
+               Text(
+                'please raise documents \n to prove the property ownership'.tr,
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 18,
@@ -44,7 +44,7 @@ class OwnershipDocumentsView extends StatelessWidget {
                     child: ListTile(
                       title: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(
-                        filePath != null ? filePath.split('/').last : 'لم يتم الإرفاق',
+                        filePath != null ? filePath.split('/').last : 'the attachment has not been attached'.tr,
                         style: TextStyle(color: filePath != null ? Colors.green : Colors.red),
                       ),
                       trailing: uploading
@@ -81,7 +81,7 @@ class OwnershipDocumentsView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text("إرسال المستندات"),
+                child:  Text('send documents'.tr),
               ),
             ],
           ),
