@@ -40,7 +40,7 @@ class ProfilePage extends StatelessWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.photo),
-            title: const Text("اختر من المعرض"),
+            title:  Text('choos a picture from exhibition'.tr),
             onTap: () {
               Navigator.pop(context);
               pickImage(ImageSource.gallery);
@@ -48,7 +48,7 @@ class ProfilePage extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.camera_alt),
-            title: const Text("التقط صورة بالكاميرا"),
+            title:  Text('take photo with camera'.tr),
             onTap: () {
               Navigator.pop(context);
               pickImage(ImageSource.camera);
@@ -63,7 +63,7 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("الملف الشخصي"),
+        title: Text('profile'.tr),
         centerTitle: true,
         backgroundColor: const Color(0xFFFFC107),
       ),
@@ -93,7 +93,7 @@ class ProfilePage extends StatelessWidget {
               isEditing
                   ? TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: "الاسم"),
+                      decoration:  InputDecoration(labelText:'Name'.tr),
                     )
                   : Text(controller.name.value,
                       style: const TextStyle(
@@ -103,7 +103,7 @@ class ProfilePage extends StatelessWidget {
                   ? TextField(
                       controller: emailCtrl,
                       decoration:
-                          const InputDecoration(labelText: "البريد الإلكتروني"),
+                           InputDecoration(labelText:'e-mail'.tr),
                     )
                   : Text(controller.email.value,
                       style: const TextStyle(color: Colors.grey)),
@@ -125,7 +125,7 @@ class ProfilePage extends StatelessWidget {
                   }
                 },
                 icon: Icon(isEditing ? Icons.save : Icons.edit),
-                label: Text(isEditing ? "حفظ" : "تعديل"),
+                label: Text(isEditing ? 'save'.tr : 'edit'.tr),
               ),
               const SizedBox(height: 30),
               isEditing
@@ -134,15 +134,15 @@ class ProfilePage extends StatelessWidget {
                         TextField(
                             controller: phoneCtrl,
                             decoration:
-                                const InputDecoration(labelText: "رقم الجوال")),
+                                 InputDecoration(labelText: 'phone number'.tr)),
                         TextField(
                             controller: cityCtrl,
                             decoration:
-                                const InputDecoration(labelText: "المدينة")),
+                                 InputDecoration(labelText: 'city'.tr)),
                         TextField(
                             controller: addressCtrl,
                             decoration:
-                                const InputDecoration(labelText: "العنوان")),
+                                 InputDecoration(labelText: 'address'.tr)),
 
                       ],
                     )
@@ -150,15 +150,15 @@ class ProfilePage extends StatelessWidget {
                       children: [
                         _InfoRow(
                             icon: Icons.phone,
-                            label: "رقم الجوال",
+                            label:'phone number'.tr,
                             value: controller.phone.value),
                         _InfoRow(
                             icon: Icons.home,
-                            label: "المدينة",
+                            label: 'city'.tr,
                             value: controller.city.value),
                         _InfoRow(
                             icon: Icons.location_on,
-                            label: "العنوان",
+                            label: 'address'.tr,
                             value: controller.address.value),
 
                       ],

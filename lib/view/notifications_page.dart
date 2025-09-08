@@ -10,7 +10,7 @@ class NotificationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("الإشعارات"),
+        title:  Text('notifications'.tr),
         backgroundColor: Colors.amber[600],
         actions: [
           Obx(() {
@@ -18,7 +18,7 @@ class NotificationsPage extends StatelessWidget {
             return hasUnread
                 ? IconButton(
                     icon: const Icon(Icons.done_all),
-                    tooltip: "تحديد الكل كمقروء",
+                    tooltip: 'determine all as a read'.tr,
                     onPressed: () {
                       controller.markAllAsRead();
                     },
@@ -33,7 +33,7 @@ class NotificationsPage extends StatelessWidget {
         }
 
         if (controller.notifications.isEmpty) {
-          return const Center(child: Text("لا توجد إشعارات"));
+          return  Center(child: Text('there ara no notification'.tr));
         }
 
         return RefreshIndicator(

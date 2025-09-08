@@ -57,6 +57,7 @@ dependencies:
   webview_flutter: ^4.13.0
   flutter_inappwebview: ^6.1.5
   open_file: ^3.5.10
+  pusher_channels_flutter: ^2.5.0
 
 
   

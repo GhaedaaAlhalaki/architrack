@@ -87,7 +87,7 @@ class _SubtypePageState extends State<SubtypePage> with TickerProviderStateMixin
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: Obx(() => Text('أنواع البناء ${controller.selectedTypeName.value}')),
+        title: Obx(() => Text(' types of construction ${controller.selectedTypeName.value}'.tr)),
         centerTitle: true,
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
@@ -99,7 +99,7 @@ class _SubtypePageState extends State<SubtypePage> with TickerProviderStateMixin
             child: TextField(
               onChanged: controller.filterSubtypes,
               decoration: InputDecoration(
-                hintText: 'ابحث عن نوع البناء...',
+                hintText: 'search Types constraction'.tr,
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,

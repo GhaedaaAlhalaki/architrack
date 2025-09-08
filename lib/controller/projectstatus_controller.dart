@@ -39,9 +39,12 @@ class ProjectStatusController extends GetxController {
         for (var item in response['data']) {
           List<String> files = [];
 
-          if (item['projectFile'] != null &&
-              item['projectFile']['file_url'] != null) {
-            files.add("https://brre1234-001-site1.qtempurl.com/${item['projectFile']['file_url']}");
+          String? fileUrl = item['projectFile']?['file_url'];
+          if (fileUrl != null) {
+            if (fileUrl.startsWith('/')) {
+              fileUrl = fileUrl.substring(1); // إزالة "/" الزايدة
+            }
+            files.add("https://brre1234-001-site1.qtempurl.com/$fileUrl");
           }
 
           loadedPhases.add(PhaseData(
@@ -50,13 +53,22 @@ class ProjectStatusController extends GetxController {
             tip: item['description'] ?? '',
             note: 'المدة المتوقعة: ${item['expected_duration'].toString()} أيام',
             attachments: files,
-            // 🔹 استخدم approved_by_client لتحديد الحالة
             status: (item['approved_by_client'] == true)
                 ? 'done'
                 : (item['status'] ?? 'start'),
           ));
         }
+
         phases.assignAll(loadedPhases);
+
+        // 🔹 تحديد المرحلة الحالية (أول مرحلة غير مكتملة)
+        int notDoneIndex =
+        loadedPhases.indexWhere((p) => p.status != 'done');
+        if (notDoneIndex != -1) {
+          currentPhaseIndex.value = notDoneIndex;
+        } else {
+          currentPhaseIndex.value = loadedPhases.length - 1; // الكل منجز
+        }
       } else {
         errorMessage.value = 'لا توجد بيانات للمراحل';
       }
@@ -76,12 +88,12 @@ class ProjectStatusController extends GetxController {
       isLoading.value = true;
 
       final response = await apiService.post(
-        '/project/phases/${phase.id}/approve', // الرابط الجديد
+        '/project/phases/${phase.id}/approve',
         {},
       );
 
       if (response.containsKey('success') && response['success'] == true) {
-        // 🔹 تحديث الحالة محليًا
+        // تحديث الحالة محليًا
         phases[index].status = 'done';
         phases.refresh();
 

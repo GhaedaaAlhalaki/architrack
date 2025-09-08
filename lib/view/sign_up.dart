@@ -112,22 +112,22 @@ class _SignUpPageState extends State<SignUpPage> {
                         },
                       ),
                     )),
-                // ====== رقم الموبايل ======
+
                 TextFieldWidget(
-                  text: 'Phone Number',
+                  text: 'phone number'.tr,
                   controller: mobileController,
                   fieldType: 'phone',
                   icon: const Icon(Icons.phone),
                 ),
-                // ====== العنوان ======
+
                 TextFieldWidget(
-                  text: 'Address',
+                  text: 'address'.tr,
                   controller: addressController,
                   icon: const Icon(Icons.home),
                 ),
-                // ====== المدينة ======
+
                 TextFieldWidget(
-                  text: 'City',
+                  text: 'city'.tr,
                   controller: cityController,
                   icon: const Icon(Icons.location_city),
                 ),

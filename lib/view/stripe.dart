@@ -31,7 +31,7 @@ class StripeWebviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('الدفع'),
+      appBar: AppBar(title: Text('the payment'.tr),
       backgroundColor: Colors.amber[600],),
       body: InAppWebView(
         initialUrlRequest: URLRequest(url: WebUri(url)),

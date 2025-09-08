@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../controller/FurnitureCompany_controller.dart';
 
-
 class FurnitureCompaniesPage extends StatelessWidget {
   final FurnitureController controller = Get.put(FurnitureController());
 
@@ -33,7 +32,7 @@ class FurnitureCompaniesPage extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                    child: Image.network(
+                    child: Image.asset(
                       company.image,
                       height: 200,
                       width: double.infinity,

@@ -17,7 +17,7 @@ class MaintenancePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Maintenance - Project $projectId", style: const TextStyle(color: Colors.white)),
+        title: Text('Maintenance - Project $projectId'.tr, style: const TextStyle(color: Colors.white)),
         backgroundColor: Colors.amber[600],
         foregroundColor: Colors.white,
         elevation: 0,
@@ -40,7 +40,7 @@ class MaintenancePage extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'Create a New Request',
+                        'Create a New Request'.tr,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -51,7 +51,7 @@ class MaintenancePage extends StatelessWidget {
                       TextField(
                         controller: _titleController,
                         decoration: InputDecoration(
-                          labelText: "Request Title",
+                          labelText: 'Request Title'.tr,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide.none,
@@ -66,7 +66,7 @@ class MaintenancePage extends StatelessWidget {
                         controller: _descController,
                         maxLines: 4,
                         decoration: InputDecoration(
-                          labelText: "Description (Optional)",
+                          labelText: 'Description (Optional)'.tr,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide.none,
@@ -88,8 +88,8 @@ class MaintenancePage extends StatelessWidget {
                           _descController.clear();
                         },
                         icon: const Icon(Icons.send, color: Colors.white),
-                        label: const Text(
-                          "Submit Request",
+                        label:  Text(
+                          'Submit Request'.tr,
                           style: TextStyle(color: Colors.white, fontSize: 16),
                         ),
                         style: ElevatedButton.styleFrom(

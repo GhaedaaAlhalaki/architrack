@@ -42,7 +42,7 @@ class PriceScreen extends StatelessWidget {
                 TextButton(
                   onPressed: onEditPressed,
                   child: Text(
-                    'تعديل',
+                    'edit'.tr,
                     style: TextStyle(
                         color: Colors.amber[600],
                         fontWeight: FontWeight.bold,
@@ -121,7 +121,7 @@ class PriceScreen extends StatelessWidget {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         backgroundColor: Colors.amber[600],
-        title: const Text('ملخص المواصفات والتسعير',
+        title:  Text('summary of specifications'.tr,
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         centerTitle: true,
         elevation: 0,
@@ -139,14 +139,14 @@ class PriceScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Column(
             children: [
-              _animatedSpecsCard('المواصفات الخارجية', externalSpecsForDisplay, () {
+              _animatedSpecsCard('ext specifications'.tr, externalSpecsForDisplay, () {
                 Get.to(() => ExternalSpecsPage(),
                   transition: Transition.circularReveal,
                   duration: const Duration(milliseconds: 2000),
                 );
               }, true),
 
-              _animatedSpecsCard('المواصفات الداخلية', internalSpecsForDisplay, () {
+              _animatedSpecsCard('inter specifications'.tr, internalSpecsForDisplay, () {
                 Get.to(() => InternalSpecsPage(),
                   transition: Transition.circularReveal,
                   duration: const Duration(milliseconds: 2000),
@@ -160,7 +160,7 @@ class PriceScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('السعر الإجمالي:',
+                     Text('total price'.tr,
                         style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87)),
                     Text('${totalPrice.toStringAsFixed(2)} SR',
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.green)),
@@ -185,9 +185,9 @@ class PriceScreen extends StatelessWidget {
                     controller.submitAllSpecificationsToBackend();
                     Get.offAll(() => HomePage());
                   },
-                  child: const Center(
+                  child:  Center(
                     child: Text(
-                      'تأكيد الطلب',
+                      'request confirm'.tr,
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ),

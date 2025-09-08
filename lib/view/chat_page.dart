@@ -1,19 +1,13 @@
-import 'package:architrack/controller/chat_controller.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
-import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:video_player/video_player.dart';
-
+import 'package:architrack/controller/chat_controller.dart';
 
 class ChatScreen extends StatelessWidget {
-  final String userId;
-  final String wsUrl;
-
-  ChatScreen({super.key, required this.userId, required this.wsUrl});
-
   final TextEditingController _controller = TextEditingController();
+
+  ChatScreen({super.key});
 
   Widget _buildMessage(Map<String, dynamic> message) {
     final isMe = message["isMe"] ?? false;
@@ -37,26 +31,17 @@ class ChatScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
-            message["type"] == "text"
-                ? Text(message["content"], style: const TextStyle(color: Colors.black))
-                : message["type"] == "video"
-                    ? VideoWidget(videoPath: message["path"])
-                    : message["type"] == "file"
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.insert_drive_file, size: 20),
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  message["name"],
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.black),
-                                ),
-                              ),
-                            ],
-                          )
-                        : const SizedBox.shrink(),
+            if (!isMe)
+              Text(
+                message["sender"] is Map
+                    ? message["sender"]["name"] ?? "unknown"
+                    : message["sender"] ?? "unknown",
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
+              ),
+            Text(
+              message["content"] ?? "",
+              style: const TextStyle(color: Colors.black),
+            ),
             const SizedBox(height: 5),
             Text(
               message["time"] ?? "",
@@ -70,138 +55,70 @@ class ChatScreen extends StatelessWidget {
 
   Future<void> _pickMedia(ChatController controller) async {
     final result = await FilePicker.platform.pickFiles(type: FileType.any);
-
     if (result != null) {
       final file = result.files.single;
-      String ext = file.extension?.toLowerCase() ?? "";
-
-      if (ext == 'mp4') {
-        controller.messages.add({
-          "type": "video",
-          "path": file.path!,
-          "isMe": true,
-          "time": DateFormat.Hm().format(DateTime.now()),
-        });
-      } else {
-        controller.messages.add({
-          "type": "file",
-          "path": file.path!,
-          "name": file.name,
-          "isMe": true,
-          "time": DateFormat.Hm().format(DateTime.now()),
-        });
-      }
-
-      // TODO: إرسال الملف للسيرفر
+      await controller.sendMessageToAdmin(filePath: file.path, content: "");
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ChatController controller = Get.put(ChatController(userId: userId, wsUrl: wsUrl));
+    final ChatController controller = Get.put(ChatController());
+
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("المحادثة"),
-        backgroundColor: Colors.amber[600],
-        elevation: 2,
-        leading: const Icon(Icons.chat),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Obx(() => ListView.builder(
-                  itemCount: controller.messages.length,
-                  itemBuilder: (context, index) {
-                    return _buildMessage(controller.messages[index]);
-                  },
-                )),
-          ),
-          Container(
-            color: Colors.grey.shade200,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.attach_file),
-                  onPressed: () => _pickMedia(controller),
-                  color: Colors.amber[600],
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: const InputDecoration(
-                      hintText: "أدخل رسالتك هنا...",
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.send),
-                  onPressed: () {
-                    controller.sendText(_controller.text);
-                    _controller.clear();
-                  },
-                  color: Colors.amber[600],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    appBar: AppBar(
+    title: Text('chat'.tr),
+    backgroundColor: Colors.amber[600],
+    elevation: 2,
+    leading: const Icon(Icons.chat),
+    ),
+    body: Column(
+    children: [
+    Expanded(
+    child: Obx(
+    () => ListView.builder(
+    itemCount: controller.messages.length,
+    itemBuilder: (context, index) {
+    return _buildMessage(controller.messages[index]);
+    },
+    ),
+    ),
+    ),
+    Container(
+    color: Colors.grey.shade200,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    child: Row(
+    children: [
+    IconButton(
+    icon: const Icon(Icons.attach_file),
+    onPressed: () => _pickMedia(controller),
+    color: Colors.amber[600],
+    ),
+    Expanded(
+    child: TextField(
+    controller: _controller,
+    decoration: InputDecoration(
+    hintText: 'enter your message here'.tr,
+    border: InputBorder.none,
+    ),
+    ),
+    ),
+    IconButton(
+    icon: const Icon(Icons.send),
+    onPressed: () async {
+    if (_controller.text.isNotEmpty) {
+    await controller.sendMessageToAdmin(content: _controller.text);
+    _controller.clear();
+    }
+    },
+    color: Colors.amber[600],
+    ),
+    ],
+    ),
+    ),
+    ],
+    ),
     );
-  }
-}
-
-class VideoWidget extends StatefulWidget {
-  final String videoPath;
-  const VideoWidget({required this.videoPath, super.key});
-
-  @override
-  State<VideoWidget> createState() => _VideoWidgetState();
-}
-
-class _VideoWidgetState extends State<VideoWidget> {
-  late VideoPlayerController _videoController;
-
-  @override
-  void initState() {
-    super.initState();
-    _videoController = VideoPlayerController.file(File(widget.videoPath))
-      ..initialize().then((_) {
-        setState(() {});
-      });
-  }
-
-  @override
-  void dispose() {
-    _videoController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _videoController.value.isInitialized
-        ? Column(
-            children: [
-              AspectRatio(
-                aspectRatio: _videoController.value.aspectRatio,
-                child: VideoPlayer(_videoController),
-              ),
-              IconButton(
-                icon: Icon(
-                  _videoController.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _videoController.value.isPlaying
-                        ? _videoController.pause()
-                        : _videoController.play();
-                  });
-                },
-              )
-            ],
-          )
-        : const CircularProgressIndicator();
   }
 }

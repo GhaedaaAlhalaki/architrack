@@ -21,7 +21,7 @@ class ContractSignView extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        title: Text("توقيع العقد إلكترونيًا"),
+        title: Text('signing nodes electronically'.tr),
         centerTitle: true,
         backgroundColor: mainColor,
         foregroundColor: Colors.white,
@@ -45,14 +45,14 @@ class ContractSignView extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.all(8),
                           child: Text(
-                            "الطرف الأول (الزبون)",
+                            'the first party'.tr,
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         Padding(
                           padding: EdgeInsets.all(8),
                           child: Text(
-                            "الطرف الثاني (الشركة)",
+                            'the second party'.tr,
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -60,37 +60,37 @@ class ContractSignView extends StatelessWidget {
                     ),
                     TableRow(
                       children: [
-                        infoCell("اسم الزبون", controller.clientName),
-                        infoCell("اسم الشركة", controller.companyName),
+                        infoCell('customer name'.tr, controller.clientName),
+                        infoCell('company name'.tr, controller.companyName),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("مكان الإقامة", controller.clientLocation),
-                        infoCell("مكان التواجد", controller.companyLocation),
+                        infoCell('place residence'.tr, controller.clientLocation),
+                        infoCell('location'.tr, controller.companyLocation),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("رقم الهاتف", controller.clientPhone),
-                        infoCell("رقم الهاتف", controller.companyPhone),
+                        infoCell('phone number'.tr, controller.clientPhone),
+                        infoCell('phone number'.tr, controller.companyPhone),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("موقع العقار", controller.propertyLocation),
+                        infoCell('real estate site'.tr, controller.propertyLocation),
                         SizedBox.shrink(),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("نوع البناء", controller.propertyType),
+                        infoCell('types of construction'.tr, controller.propertyType),
                         SizedBox.shrink(),
                       ],
                     ),
                     TableRow(
                       children: [
-                        infoCell("مساحة العقار", controller.propertyArea),
+                        infoCell( 'real estate'.tr, controller.propertyArea),
                         SizedBox.shrink(),
                       ],
                     ),
@@ -109,7 +109,7 @@ class ContractSignView extends StatelessWidget {
                     activeColor: mainColor,
                   ),
                 ),
-                Text("أوافق على جميع بنود العقد أعلاه"),
+                Text('i agree on the contract'.tr),
               ],
             ),
             SizedBox(height: 20),
@@ -154,7 +154,7 @@ class ContractSignView extends StatelessWidget {
     ),
     ),
     child: Text(
-    "تأكيد وتوقيع",
+      'confirm and signature'.tr,
     style: TextStyle(fontSize: 18, color: Colors.white),
     ),
     ),
