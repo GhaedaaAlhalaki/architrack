@@ -61,7 +61,7 @@ class ProjectsController extends GetxController {
       if (response['success'] == true) {
         final List<dynamic> projectList = response['data'];
 
-        // استخدام assignAll لتحديث RxList وإشعار الـ UI مباشرة
+
         projects.assignAll(projectList.map((json) => Project.fromJson(json)).toList());
       } else {
         print('Failed to fetch projects. Success is not true.');
@@ -73,8 +73,8 @@ class ProjectsController extends GetxController {
 
   List<Project> get filteredProjects {
     return projects.where((project) {
-      if (filter.value == 'end' && project.status != 'completed') return false;
-      if (filter.value == 'endless' && project.status == 'completed') return false;
+      if (filter.value == 'end' && project.status != 'done') return false;
+      if (filter.value == 'endless' && project.status == 'done') return false;
       if (searchQuery.value.isNotEmpty && !project.name.toLowerCase().contains(searchQuery.value.toLowerCase())) return false;
       return true;
     }).toList();

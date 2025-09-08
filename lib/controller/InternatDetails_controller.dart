@@ -358,7 +358,7 @@ class InternalSpecsController extends GetxController {
 
     Get.put(PricingController(
       buildingTypeId: buildingTypeId,
-      specifications: combinedSpecs,
+      allSpecifications: combinedSpecs,
     ));
 
     Get.to(() => PriceScreen(), arguments: {

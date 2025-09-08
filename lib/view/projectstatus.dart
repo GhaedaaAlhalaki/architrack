@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io';
@@ -45,14 +46,14 @@ class ProjectTimelinePage extends StatelessWidget {
             Color iconColor = isDone
                 ? const Color(0xFF66BB6A)
                 : isCurrent
-                    ? Colors.amber[600]!
-                    : Colors.grey;
+                ? Colors.amber[600]!
+                : Colors.grey;
 
             IconData iconData = isDone
                 ? Icons.check_circle
                 : isCurrent
-                    ? Icons.flag_circle_rounded
-                    : Icons.radio_button_unchecked;
+                ? Icons.flag_circle_rounded
+                : Icons.radio_button_unchecked;
 
             return Column(
               children: [
@@ -101,6 +102,7 @@ class ProjectTimelinePage extends StatelessWidget {
                               Text(
                                 "📌 ${phase.tip}",
                                 style: TextStyle(
+
                                     fontSize: 14, color: Colors.grey[800]),
                               ),
                               const SizedBox(height: 6),
@@ -126,11 +128,11 @@ class ProjectTimelinePage extends StatelessWidget {
                                       onPressed: () async {
                                         try {
                                           final response =
-                                              await http.get(Uri.parse(fileUrl));
+                                          await http.get(Uri.parse(fileUrl));
                                           if (response.statusCode == 200) {
                                             final bytes = response.bodyBytes;
                                             final dir =
-                                                await getApplicationDocumentsDirectory();
+                                            await getApplicationDocumentsDirectory();
                                             final filePath =
                                                 "${dir.path}/$fileName";
                                             final file = await File(filePath)
@@ -150,11 +152,11 @@ class ProjectTimelinePage extends StatelessWidget {
                                   }).toList(),
                                 )
                               else
-                                 Text('no files'.tr,
+                                Text('no files'.tr,
                                     style: TextStyle(
                                         fontSize: 13, color: Colors.grey)),
 
-                              // 🔹 زر تشطيب المرحلة يظهر فقط للمراحل غير المكتملة
+                            // 🔹 زر تشطيب المرحلة يظهر فقط للمراحل غير المكتملة
                               if (controller.isAdmin.value && isCurrent)
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

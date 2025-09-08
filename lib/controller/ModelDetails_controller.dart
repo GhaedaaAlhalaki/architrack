@@ -35,28 +35,64 @@ class ModelDetailsController extends GetxController {
       errorMessage.value = 'معرف النموذج مفقود.';
     }
   }
-
-  // دالة جلب التفاصيل (كما هي)
   Future<void> fetchModelDetails(int id) async {
     try {
       isLoading.value = true;
       errorMessage.value = '';
+
       final response = await _apiService.get('/available-models/$id');
+      print('🔎 API response: $response');
+
       if (response['success'] == true && response['data'] != null) {
         final data = response['data'];
-        modelName.value = data['name'] ?? 'اسم النموذج غير متوفر';
+
+        // الاسم والوصف
+        modelName.value = data['name'] ?? data['title'] ?? 'اسم النموذج غير متوفر';
         modelDescription.value = data['description'] ?? 'لا يوجد وصف متاح.';
-        if (data['images'] is List) {
-          modelImages.value = data['images'].map((imagePath) => 'https://brre1234-001-site1.qtempurl.com/' + imagePath).toList().cast<String>();
+
+        // الصور
+        if (data['images'] is List && (data['images'] as List).isNotEmpty) {
+          modelImages.value = (data['images'] as List)
+              .where((imagePath) => imagePath != null && imagePath.toString().isNotEmpty)
+              .map((imagePath) => 'https://brre1234-001-site1.qtempurl.com/$imagePath')
+              .toList()
+              .cast<String>();
+        } else if (data['primary_image'] != null && data['primary_image'].toString().isNotEmpty) {
+          modelImages.value = [
+            'https://brre1234-001-site1.qtempurl.com/${data['primary_image']}'
+          ];
+        } else if (data['image'] != null && data['image'].toString().isNotEmpty) {
+          modelImages.value = [data['image']];
         } else {
           modelImages.value = [];
         }
+
+        // المواصفات
         Map<String, String> fetchedSpecs = {};
         if (data['buildingSpecifications'] is List) {
           for (var spec in data['buildingSpecifications']) {
-            if (spec['name_ar'] != null && spec['value'] != null) {
-              fetchedSpecs[spec['name_ar']] = spec['value'];
+            String name = spec['name_ar'] ?? spec['name_en'] ?? 'مواصفة';
+            dynamic value = spec['value'];
+            dynamic option = spec['option'];
+
+            String displayValue = '';
+
+            if (value == null || (value is String && value.trim().isEmpty)) {
+              // إذا ما في قيمة بس في option
+              if (option != null && (option['name_ar'] != null || option['name_en'] != null)) {
+                displayValue = option['name_ar'] ?? option['name_en'];
+              } else {
+                displayValue = 'غير محدد';
+              }
+            } else if (value.toString() == "1") {
+              displayValue = 'متوفر';
+            } else if (value.toString() == "0") {
+              displayValue = 'غير متوفر';
+            } else {
+              displayValue = value.toString();
             }
+
+            fetchedSpecs[name] = displayValue;
           }
         }
         specifications.value = fetchedSpecs;
@@ -65,10 +101,14 @@ class ModelDetailsController extends GetxController {
       }
     } catch (e) {
       errorMessage.value = 'حدث خطأ. يرجى المحاولة مرة أخرى لاحقاً.';
+      print('❌ fetchModelDetails error: $e');
     } finally {
       isLoading.value = false;
     }
   }
+
+
+
 
   // الدالة الجديدة لطلب النموذج
   Future<void> orderModel() async {
