@@ -83,7 +83,6 @@ class DetailsController extends GetxController {
         }).toList();
         internalDetails.value = internalSpecs;
 
-        // ✅ التفاصيل الخارجية
         final externalSpecs = (projectData['specifications'] as List)
             .where((spec) =>
         spec['building_specification']['type'] == 'exterior')

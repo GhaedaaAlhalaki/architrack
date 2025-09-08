@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:collection/collection.dart';
 
 import '../services/api_service.dart';
 import '../view/internal_details.dart';
@@ -340,9 +341,7 @@ class ExternalSpecsController extends GetxController {
       'type': 'interior',
       'externalSpecs': externalSpecsData,
       'existingSpecs': existingSpecs,
-    },
-      transition: Transition.fade,
-      duration: const Duration(milliseconds: 1000),);
+    });
   }
 
   @override

@@ -433,7 +433,7 @@ class _DetailsScreenState extends State<DetailsScreen>
 
     return Row(
       children: [
-        if (isInProgress)
+        if (isInProgress || status == 'done')
           Expanded(
             child: _buildActionButton(
               icon: Icons.timeline,

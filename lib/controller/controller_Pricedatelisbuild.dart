@@ -1,20 +1,22 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../services/api_service.dart';
 
 class PricingController extends GetxController {
-
   final ApiService _apiService = Get.find<ApiService>();
 
+
   final int? buildingTypeId;
-  final RxList<Map<String, dynamic>> allSpecifications;
+  final List<Map<String, dynamic>> allSpecifications;
+
 
   RxDouble calculatedTotalPrice = 0.0.obs;
 
   PricingController({
     required this.buildingTypeId,
-    required List<Map<String, dynamic>> specifications,
-  }) : allSpecifications = RxList<Map<String, dynamic>>.from(specifications) {
+    required this.allSpecifications,
+  }) {
 
     print('PricingController Initialized via Constructor:');
     print('  buildingTypeId received: $buildingTypeId');
@@ -26,57 +28,22 @@ class PricingController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    print('PricingController onInit called (after constructor).');
 
-    ever(allSpecifications, (_) {
-      print('A change was detected in specifications. Recalculating price...');
-      _calculateTotalPrice();
-    });
+    print('PricingController onInit called (after constructor).');
   }
+
 
   void _calculateTotalPrice() {
     double total = 0.0;
-
     for (var spec in allSpecifications) {
-      final dynamic specValue = spec['value'];
-      final double? specPrice = (spec['price'] is num) ? (spec['price'] as num).toDouble() : null;
-
-      if (specPrice == null) {
-        continue;
-      }
-
-      final bool isCheckbox = spec['inputType'] == 'checkbox';
-      final bool isTextOrNumber = (spec['inputType'] == 'text' || spec['inputType'] == 'number');
-      final bool isDropdown = spec['inputType'] == 'dropdown';
-
-      if (isCheckbox) {
-        if (specValue == true || specValue.toString() == 'true') {
-          total += specPrice;
-        }
-      }
-
-      else if (isTextOrNumber) {
-        final String valueString = specValue?.toString() ?? '0';
-        if (valueString.isNotEmpty && valueString != '0') {
-          if ((spec.containsKey('name_ar') && (spec['name_ar'] as String).contains('عدد')) ||
-              (spec.containsKey('name_en') && (spec['name_en'] as String).toLowerCase().contains('number'))) {
-            final int quantity = int.tryParse(valueString) ?? 1;
-            total += specPrice * quantity;
-          } else {
-            total += specPrice;
-          }
-        }
-      }
-
-      else if (isDropdown) {
-        if (specValue != null) {
-          total += specPrice;
-        }
+      if (spec.containsKey('price') && spec['price'] is num) {
+        total += (spec['price'] as num).toDouble();
       }
     }
-
     calculatedTotalPrice.value = total;
   }
+
+
 
   Future<void> submitAllSpecificationsToBackend() async {
     print('DEBUG: Before initial check. buildingTypeId: $buildingTypeId, allSpecifications isEmpty: ${allSpecifications.isEmpty}');
@@ -96,9 +63,11 @@ class PricingController extends GetxController {
     try {
 
       final List<Map<String, dynamic>> filteredSpecifications = allSpecifications.where((spec) {
+
         if (spec.containsKey('inputType') && spec['inputType'] == 'dropdown') {
           return spec['value'] != null;
         }
+
         return true;
       }).toList();
 
@@ -177,6 +146,7 @@ class PricingController extends GetxController {
       );
     }
   }
+
 
 
   @override

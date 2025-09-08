@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:signature/signature.dart';
 
+import 'Projects.dart';
+
 class ContractSignView extends StatelessWidget {
   final int projectId;
 
@@ -139,21 +141,25 @@ class ContractSignView extends StatelessWidget {
             SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: controller.submitContract,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: mainColor,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  "تأكيد وتوقيع",
-                  style: TextStyle(fontSize: 18, color: Colors.white),
-                ),
-              ),
-            ),
+              child:ElevatedButton(
+    onPressed: () {
+    controller.submitContract();
+    Get.off(() => ProjectsPage());
+    },
+    style: ElevatedButton.styleFrom(
+    backgroundColor: mainColor,
+    padding: EdgeInsets.symmetric(vertical: 16),
+    shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+    ),
+    ),
+    child: Text(
+    "تأكيد وتوقيع",
+    style: TextStyle(fontSize: 18, color: Colors.white),
+    ),
+    ),
+
+    ),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:architrack/view/MaintenancePage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -36,7 +37,6 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
   }
 
   void _initAnimations() {
-    // حذف أي AnimationControllers قديمة
     for (var c in _controllers) {
       try {
         c.dispose();
@@ -142,7 +142,6 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
                 );
               }
 
-              // منع الوصول لIndex أكبر من طول القوائم
               final itemCount = filtered.length < _controllers.length ? filtered.length : _controllers.length;
 
               return SliverList(
@@ -297,22 +296,41 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerRight,
-              child: ButtonWidget(
-                text: 'pay now',
-                icon: const Icon(Icons.payment, color: Colors.white),
-                backgroundColor: Colors.amber[600],
-                onTap: () async {
-                  try {
-                    final url = await stripeController.createStripeUrl(project.id.toString());
-                    if (url != null) {
-                      Get.to(() => StripeWebviewPage(url: url));
-                    } else {
-                      Get.snackbar('خطأ', 'فشل في جلب رابط الدفع');
-                    }
-                  } catch (e) {
-                    Get.snackbar('خطأ', 'حدث خطأ أثناء محاولة الدفع');
-                  }
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // زر الدفع
+                  ButtonWidget(
+                    text: 'pay now',
+                    icon: const Icon(Icons.payment, color: Colors.white),
+                    backgroundColor: Colors.amber[600],
+                    onTap: () async {
+                      try {
+                        final url = await stripeController.createStripeUrl(project.id.toString());
+                        if (url != null) {
+                          Get.to(() => StripeWebviewPage(url: url));
+                        } else {
+                          Get.snackbar('خطأ', 'فشل في جلب رابط الدفع');
+                        }
+                      } catch (e) {
+                        Get.snackbar('خطأ', 'حدث خطأ أثناء محاولة الدفع');
+                      }
+                    },
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // زر الصيانة يظهر فقط إذا كان المشروع منتهي
+                  if (project.status == 'done')
+                    ButtonWidget(
+                      text: 'maintenance',
+                      icon: const Icon(Icons.build, color: Colors.white),
+                      backgroundColor: Colors.green[500],
+                      onTap: () {
+                        Get.to(() => MaintenancePage(projectId: project.id));
+                      },
+                    ),
+                ],
               ),
             ),
           ],
@@ -352,7 +370,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
         return Icons.check_circle_outline;
       case 'in_progress':
         return Icons.autorenew;
-      case 'completed':
+      case 'done':
         return Icons.check_circle;
       default:
         return Icons.info_outline;
@@ -367,7 +385,7 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
         return Colors.green.shade400;
       case 'in_progress':
         return Colors.orange.shade600;
-      case 'completed':
+      case 'done':
         return Colors.green.shade600;
       default:
         return Colors.blueGrey;
@@ -381,9 +399,9 @@ class _ProjectsPageState extends State<ProjectsPage> with TickerProviderStateMix
       case 'approved':
         return [Colors.amber.shade200, Colors.amber.shade300];
       case 'in_progress':
-        return [Colors.amber.shade300, Colors.amber.shade400];
-      case 'completed':
-        return [Colors.amber.shade400, Colors.amber.shade500];
+        return [Colors.amber.shade200, Colors.amber.shade400];
+      case 'done':
+        return [Colors.amber.shade200, Colors.amber.shade500];
       default:
         return [Colors.amber.shade100, Colors.amber.shade200];
     }
